@@ -1,0 +1,9 @@
+=== DNS ===
+2606:4700:3037::ac43:a689 maven.lopymine.net
+2606:4700:3036::6815:42f8 maven.lopymine.net
+=== HTTP probes ===
+522  https://maven.lopymine.net/releases/net/lopymine/mossy-plugin-settings/maven-metadata.xml
+522  https://maven.lopymine.net/releases/
+522  https://maven.lopymine.net/
+404  https://maven.kikugie.dev/releases/
+200  https://repo1.maven.org/maven2/
