@@ -12,6 +12,7 @@ import com.darkz.skintotem.gui.widget.tag.*;
 import com.darkz.skintotem.gui.widget.tag.TagMenuWidget.Renamer;
 import com.darkz.skintotem.tag.Tag;
 import com.darkz.skintotem.utils.DrawUtils;
+import com.darkz.skintotem.mixin.accessor.AbstractContainerScreenAccessor;
 import com.darkz.skintotem.utils.mixin.STAnvilScreen;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.components.EditBox;
@@ -34,8 +35,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code @Shadow} ищет поле только в самом целевом классе и не смотрит в суперклассы, поэтому
  * объявлять его шимом здесь нельзя — миксин падал с ошибкой
  * {@code @Shadow field imageWidth was not located in the target class ... AnvilScreen}
- * (ровно этот краш ловился в игре). Поле доступно напрямую по наследству, а
- * {@code aws/fabric-26.2.classTweaker} объявляет его {@code mutable}.
+ * (ровно этот краш ловился в игре). Поле {@code final}, поэтому доступ к нему идёт через
+ * {@link AbstractContainerScreenAccessor}
  */
 @Mixin(AnvilScreen.class)
 @ExtensionMethod(ItemStackExtension.class)
@@ -124,9 +125,9 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 		//
 
 		if (this.tagMenuWidget.visible) {
-			this.imageWidth = 176 + this.tagMenuWidget.getWidth() + 5 + this.infoWidget.getWidth();
+			((AbstractContainerScreenAccessor) this).skintotem$setImageWidth(176 + this.tagMenuWidget.getWidth() + 5 + this.infoWidget.getWidth());
 		} else {
-			this.imageWidth = 176;
+			((AbstractContainerScreenAccessor) this).skintotem$setImageWidth(176);
 		}
 
 		//
@@ -138,7 +139,7 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 
 		//
 
-		this.leftPos = (this.width - this.imageWidth) / 2;
+		this.leftPos = (this.width - ((AbstractContainerScreenAccessor) this).skintotem$getImageWidth()) / 2;
 		this.updateWidgets();
 	}
 
@@ -187,7 +188,7 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 			original.call(instance, x1, y1, x2, y2, color);
 			return;
 		}
-		original.call(instance, x1 - this.imageWidth + 176, y1, x2 - this.imageWidth + 176, y2, color);
+		original.call(instance, x1 - ((AbstractContainerScreenAccessor) this).skintotem$getImageWidth() + 176, y1, x2 - ((AbstractContainerScreenAccessor) this).skintotem$getImageWidth() + 176, y2, color);
 	}
 
 	@Inject(
@@ -217,7 +218,7 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 			original.call(instance, textRenderer, text, x, y, color);
 			return;
 		}
-		original.call(instance, textRenderer, text, x - this.imageWidth + 176, y, color);
+		original.call(instance, textRenderer, text, x - ((AbstractContainerScreenAccessor) this).skintotem$getImageWidth() + 176, y, color);
 	}
 
 	@Inject(at = @At("HEAD"), method = "slotChanged")
