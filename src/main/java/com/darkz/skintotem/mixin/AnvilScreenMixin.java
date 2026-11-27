@@ -26,15 +26,23 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Миксин экрана наковальни: добавляет меню тегов и расширяет окно под него.
+ * <p>
+ * {@code imageWidth} объявлено в
+ * {@link net.minecraft.client.gui.screens.inventory.AbstractContainerScreen}, а не в {@code AnvilScreen}.
+ * {@code @Shadow} ищет поле только в самом целевом классе и не смотрит в суперклассы, поэтому
+ * объявлять его шимом здесь нельзя — миксин падал с ошибкой
+ * {@code @Shadow field imageWidth was not located in the target class ... AnvilScreen}
+ * (ровно этот краш ловился в игре). Поле доступно напрямую по наследству, а
+ * {@code aws/fabric-26.2.classTweaker} объявляет его {@code mutable}.
+ */
 @Mixin(AnvilScreen.class)
 @ExtensionMethod(ItemStackExtension.class)
 public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> implements STAnvilScreen {
 
 	@Shadow
 	private EditBox name;
-	@Mutable
-    @Shadow
-    protected int imageWidth;
 	@Unique
 	@Nullable
 	private DraggingTagButtonWidget tagButtonWidget = null;
