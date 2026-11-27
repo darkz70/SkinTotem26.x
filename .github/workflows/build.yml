@@ -39,7 +39,8 @@ jobs:
 
       - name: Show build errors
         if: always()
-        run: grep -nE "error:|FAILURE|What went wrong|Caused by|FAILED|e: " /tmp/build.log | head -100 || true
+        run: |
+          grep -nE "error:|FAILURE|What went wrong|Caused by|FAILED|e: " /tmp/build.log | head -100 || true
 
       - name: Commit build log
         if: always()
