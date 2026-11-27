@@ -20,6 +20,25 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
 
+      - name: Probe plugin repository
+        if: always()
+        run: |
+          {
+            echo "=== DNS ==="
+            getent hosts maven.lopymine.net || echo "DNS FAIL"
+            echo "=== HTTP probes ==="
+            for u in \
+              https://maven.lopymine.net/releases/net/lopymine/mossy-plugin-settings/maven-metadata.xml \
+              https://maven.lopymine.net/releases/ \
+              https://maven.lopymine.net/ \
+              https://maven.kikugie.dev/releases/ \
+              https://repo1.maven.org/maven2/ ; do
+              code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "$u" || echo ERR)
+              echo "$code  $u"
+            done
+          } > /tmp/probe.log 2>&1
+          cat /tmp/probe.log
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
@@ -42,9 +61,10 @@ jobs:
         run: |
           mkdir -p .debug
           cp /tmp/build.log .debug/build.log 2>/dev/null || echo "no log captured" > .debug/build.log
+          cp /tmp/probe.log .debug/probe.log 2>/dev/null || true
           git config user.name "debug-bot"
           git config user.email "debug-bot@example.com"
-          git add -f .debug/build.log
+          git add -f .debug
           git commit -m "debug: build log [skip ci]" || true
           git push origin HEAD:arena/71cac0d4-skintotem26-x || true
 
