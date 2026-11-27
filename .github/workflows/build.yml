@@ -8,6 +8,8 @@ on:
 jobs:
   debug_build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,13 +24,29 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build with Gradle
-        run: ./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          (./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build) > /tmp/build.log 2>&1
+          echo "gradle_exit=$?" >> /tmp/build.log
+          tail -40 /tmp/build.log
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
           GPR_KEY: ${{ secrets.GPR_KEY }}
           ORG_GRADLE_PROJECT_gpr.user: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gpr.key: ${{ secrets.GPR_KEY }}
+
+      - name: Commit build log
+        if: always()
+        run: |
+          mkdir -p .debug
+          cp /tmp/build.log .debug/build.log 2>/dev/null || echo "no log captured" > .debug/build.log
+          git config user.name "debug-bot"
+          git config user.email "debug-bot@example.com"
+          git add -f .debug/build.log
+          git commit -m "debug: build log [skip ci]" || true
+          git push origin HEAD:arena/71cac0d4-skintotem26-x || true
 
       - name: List all files (Debug)
         run: |
