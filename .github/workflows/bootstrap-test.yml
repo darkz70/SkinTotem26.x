@@ -2,6 +2,8 @@ name: Bootstrap test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/71cac0d4-skintotem26-x]
 
 jobs:
   bootstrap:
