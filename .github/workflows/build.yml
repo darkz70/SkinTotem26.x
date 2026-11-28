@@ -34,7 +34,7 @@ jobs:
       - name: Build with Gradle
         run: |
           set -o pipefail
-          (./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build) > /tmp/build.log 2>&1
+          (./gradlew buildAndCollect+All --stacktrace || ./gradlew buildAndCollect --stacktrace || ./gradlew build --stacktrace) > /tmp/build.log 2>&1
           code=$?
           echo "gradle_exit=$code" | tee -a /tmp/build.log
           tail -60 /tmp/build.log
