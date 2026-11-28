@@ -57,15 +57,23 @@ jobs:
             echo '```'
           } >> /tmp/plugin.log
 
-      - name: Build mod with plugin as included build
+      - name: Build mod with plugin as included build (Gradle 9.4)
         run: |
+          # Plugin 3.30.0 targets Gradle 9.4+; the project pins 9.2.0 which cannot
+          # match fabric-loom's plugin-api-version 9.5.0 variant.
+          sed -i 's/gradle-9.2.0-bin.zip/gradle-9.4.0-bin.zip/' gradle/wrapper/gradle-wrapper.properties
           chmod +x gradlew
           python3 - <<'EOF'
           p = "settings.gradle"
           t = open(p, encoding="utf-8").read()
           t = t.replace('pluginManagement {', 'pluginManagement {\n\tincludeBuild(".plugin-src")', 1)
+          # The bundled MossyPlugin declares fabric-loom/neoforge plugin deps that it
+          # only needs when publishing; the mossy maven it would fetch them from is
+          # down (522), so stop that special plugin resolution from inheriting them.
+          t = t.replace('\tincludeBuild(".plugin-src")',
+                        '\tincludeBuild(".plugin-src") {\n\t\tpluginManagement {\n\t\t\tincludeBuild(".plugin-src")\n\t\t\tdependencySubstitution {\n\t\t\t\tsubstitute module("fabric-loom:fabric-loom.gradle.plugin") using module("net.fabricmc:fabric-loom:1.17-SNAPSHOT")\n\t\t\t}\n\t\t}\n\t}', 1)
           open(p, "w", encoding="utf-8").write(t)
-          print(open(p, encoding="utf-8").read()[:400])
+          print(open(p, encoding="utf-8").read()[:700])
           EOF
           ./gradlew build > /tmp/build.log 2>&1
           code=$?
