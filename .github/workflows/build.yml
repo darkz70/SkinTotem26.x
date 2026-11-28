@@ -84,7 +84,7 @@ jobs:
           {
             echo "### Built jar contents"
             echo '```'
-            for j in $(find . -name '*.jar' -path '*build*' | grep -v sources | head -3); do
+            for j in $(find . -name '*.jar' | grep -vE 'sources|/gradle/|wrapper|\.mossy-plugin/|/.gradle/' | head -5); do
               echo "== $j ($(stat -c%s "$j") bytes)"
               unzip -l "$j" | grep -E 'skintotem/(sound|mixins|lang)|jlayer|sounds/|fabric.mod.json' | head -25
             done
