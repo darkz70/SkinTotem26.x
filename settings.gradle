@@ -1,4 +1,8 @@
 pluginManagement {
+	// The Mossy plugin is built from its Git sources in CI and wired in as a
+	// composite build, so the build does not depend on maven.lopymine.net being up.
+	includeBuild(".mossy-plugin")
+
 	repositories {
 		mavenCentral()
 		gradlePluginPortal()
@@ -9,6 +13,9 @@ pluginManagement {
 		maven {
 			name "Mossy Projects"
 			url "https://maven.lopymine.net/releases"
+			content {
+				includeGroupByRegex("net\\.lopymine.*")
+			}
 		}
 		maven {
 			name "Kiku Releases"

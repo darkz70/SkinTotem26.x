@@ -18,6 +18,13 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
 
+      - name: Checkout MossyPlugin source
+        uses: actions/checkout@v4
+        with:
+          repository: LopyMine/MossyPlugin
+          ref: master
+          path: .mossy-plugin
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 

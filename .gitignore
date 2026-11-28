@@ -41,3 +41,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Mossy plugin checkout used as a composite build
+.mossy-plugin/
