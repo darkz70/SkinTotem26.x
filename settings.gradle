@@ -11,6 +11,10 @@ pluginManagement {
 			url "https://maven.fabricmc.net/"
 		}
 		maven {
+			name "NeoForge Releases"
+			url "https://maven.neoforged.net/releases"
+		}
+		maven {
 			name "Mossy Projects"
 			url "https://maven.lopymine.net/releases"
 			content {
