@@ -28,6 +28,24 @@ jobs:
           ref: master
           path: .mossy-plugin
 
+      - name: Patch MossyPlugin for Loom 1.17 mutable-args API
+        run: |
+          # Loom 1.17 exposes ListProperty getProgramArguments()/getJvmArguments();
+          # the deprecated List getters return an immutable snapshot, so add() throws
+          # UnsupportedOperationException inside LoomManager.addProgramArg.
+          f=.mossy-plugin/module/core/src/main/java/net/lopymine/mossyplugin/core/manager/fabric/LoomManager.java
+          python3 - "$f" <<'EOF'
+          import sys
+          p = sys.argv[1]
+          t = open(p, encoding="utf-8").read()
+          t = t.replace("settings.getVmArgs().add(", "settings.getJvmArguments().add(")
+          t = t.replace("List<String> programArgs = settings.getProgramArgs();\n\t\tprogramArgs.add(propertyKey);\n\t\tprogramArgs.add(propertyValue.toString());",
+                        "settings.getProgramArguments().add(propertyKey);\n\t\tsettings.getProgramArguments().add(propertyValue.toString());")
+          open(p, "w", encoding="utf-8").write(t)
+          print("patched", p)
+          EOF
+          grep -n "getJvmArguments\|getProgramArguments\|getProgramArgs()" "$f" || true
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
