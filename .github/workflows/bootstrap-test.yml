@@ -48,13 +48,14 @@ jobs:
 
       - name: Show mavenLocal contents
         run: |
-          find ~/.m2/repository/net -type f -name '*.jar' | sort
-          echo "--- plugin markers ---"
-          find ~/.m2/repository/net/lopymine -type f | sort
-          echo "--- settings jar contents ---"
-          jar tf $(find ~/.m2/repository/net/lopymine -name '*ettings*.jar' | head -1) | grep -iE 'META-INF/gradle-plugins|implementation' || true
-          echo "--- resolved marker files ---"
-          find ~/.m2/repository/net/lopymine -path '*mossy-plugin-settings*' -type f | sort
+          {
+            echo "### mavenLocal dump"
+            echo '```'
+            find ~/.m2/repository/net -type f | sort
+            echo "--- descriptor inside settings jar ---"
+            jar tf $(find ~/.m2/repository/net/lopymine -name '*settings*.jar' | head -1) 2>/dev/null | grep -i 'gradle-plugins' || echo "no descriptor"
+            echo '```'
+          } >> /tmp/plugin.log
 
       - name: Build mod against mavenLocal
         run: |
