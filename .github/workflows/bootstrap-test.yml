@@ -47,7 +47,15 @@ jobs:
           exit $code
 
       - name: Show mavenLocal contents
-        run: find ~/.m2/repository/net -type f \( -name '*.jar' -o -name '*.pom' \) | sort | head -40
+        run: |
+          {
+            echo "### mavenLocal dump"
+            echo '```'
+            find ~/.m2/repository/net -type f | sort
+            echo "--- descriptor inside settings jar ---"
+            jar tf $(find ~/.m2/repository/net/lopymine -name '*settings*.jar' | head -1) 2>/dev/null | grep -i 'gradle-plugins' || echo "no descriptor"
+            echo '```'
+          } >> /tmp/plugin.log
 
       - name: Build mod against mavenLocal
         run: |
