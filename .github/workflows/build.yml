@@ -8,9 +8,6 @@ on:
 jobs:
   debug_build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,33 +22,13 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build with Gradle
-        run: |
-          set -o pipefail
-          (./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build) > /tmp/build.log 2>&1
-          code=$?
-          echo "gradle_exit=$code" | tee -a /tmp/build.log
-          tail -60 /tmp/build.log
-          exit $code
+        run: ./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
           GPR_KEY: ${{ secrets.GPR_KEY }}
           ORG_GRADLE_PROJECT_gpr.user: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gpr.key: ${{ secrets.GPR_KEY }}
-
-      - name: Report build log
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          {
-            echo "Build log for $RUN_URL"
-            echo '```'
-            tail -c 60000 /tmp/build.log 2>/dev/null || echo "no log captured"
-            echo '```'
-          } > /tmp/comment.md
-          gh issue comment 3 --body-file /tmp/comment.md || true
 
       - name: List all files (Debug)
         run: |
