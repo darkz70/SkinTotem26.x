@@ -3,14 +3,11 @@ name: Build Fabric
 on:
   workflow_dispatch:
   push:
-    branches: [main, 26.1, neoforge]
+    branches: [main, 26.1, 26.2, neoforge]
 
 jobs:
   debug_build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,33 +27,28 @@ jobs:
 
       - name: Patch MossyPlugin for Loom 1.17 mutable-args API
         run: |
-          # Loom 1.17 exposes ListProperty getProgramArguments()/getJvmArguments();
-          # the deprecated List getters return an immutable snapshot, so add() throws
-          # UnsupportedOperationException inside LoomManager.addProgramArg.
+          # Loom 1.17 exposes getProgramArguments()/getJvmArguments() as ListProperty;
+          # the deprecated List getters hand back an immutable snapshot, so add() used
+          # to throw UnsupportedOperationException while applying the core plugin.
           f=.mossy-plugin/module/core/src/main/java/net/lopymine/mossyplugin/core/manager/fabric/LoomManager.java
           python3 - "$f" <<'EOF'
           import sys
           p = sys.argv[1]
           t = open(p, encoding="utf-8").read()
           t = t.replace("settings.getVmArgs().add(", "settings.getJvmArguments().add(")
-          t = t.replace("List<String> programArgs = settings.getProgramArgs();\n\t\tprogramArgs.add(propertyKey);\n\t\tprogramArgs.add(propertyValue.toString());",
-                        "settings.getProgramArguments().add(propertyKey);\n\t\tsettings.getProgramArguments().add(propertyValue.toString());")
+          t = t.replace(
+              "List<String> programArgs = settings.getProgramArgs();\n\t\tprogramArgs.add(propertyKey);\n\t\tprogramArgs.add(propertyValue.toString());",
+              "settings.getProgramArguments().add(propertyKey);\n\t\tsettings.getProgramArguments().add(propertyValue.toString());",
+          )
           open(p, "w", encoding="utf-8").write(t)
-          print("patched", p)
           EOF
-          grep -n "getJvmArguments\|getProgramArguments\|getProgramArgs()" "$f" || true
+          grep -c "getProgramArguments()\|getJvmArguments()" "$f"
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build with Gradle
-        run: |
-          set -o pipefail
-          (./gradlew buildAndCollect+All --stacktrace || ./gradlew buildAndCollect --stacktrace || ./gradlew build --stacktrace) > /tmp/build.log 2>&1
-          code=$?
-          echo "gradle_exit=$code" | tee -a /tmp/build.log
-          tail -60 /tmp/build.log
-          exit $code
+        run: ./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
@@ -64,40 +56,12 @@ jobs:
           ORG_GRADLE_PROJECT_gpr.user: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gpr.key: ${{ secrets.GPR_KEY }}
 
-      - name: Inspect built jar
-        if: always()
-        run: |
-          {
-            echo "### Built jar contents"
-            echo '```'
-            for j in $(find . -name '*.jar' | grep -vE 'sources|/gradle/|wrapper|\.mossy-plugin/|/.gradle/' | head -5); do
-              echo "== $j ($(stat -c%s "$j") bytes)"
-              unzip -l "$j" | grep -E 'skintotem/(sound|mixins|lang)|jlayer|sounds/|fabric.mod.json' | head -25
-            done
-            echo '```'
-          } >> /tmp/build.log
-
-      - name: Report build log
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          {
-            echo "Build log for $RUN_URL"
-            echo '```'
-            tail -c 60000 /tmp/build.log 2>/dev/null || echo "no log captured"
-            echo '```'
-          } > /tmp/comment.md
-          gh issue comment 3 --body-file /tmp/comment.md || true
-
-      - name: List all files (Debug)
-        run: |
-          echo "Listing all .jar files in the project:"
-          find . -name "*.jar"
-
-      - name: Capture ALL .jar files
+      - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: All-Jars-Found
-          path: "**/*.jar"
+          name: SkinTotem-fabric-26.2
+          path: |
+            libs/*.jar
+            versions/*/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30

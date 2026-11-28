@@ -224,6 +224,28 @@ is kept as plain text.
 
 ---
 
+## 🛠️ Building
+
+The build does not need the `maven.lopymine.net` server: CI checks out the
+[MossyPlugin](https://github.com/LopyMine/MossyPlugin) sources (LGPL-3.0) next to
+this repository, patches its Loom 1.17 run-config call, and wires it in as a
+composite build from `settings.gradle`.
+
+Two ways to get a jar without a local toolchain:
+
+1. **GitHub Actions (recommended)** — push a commit or run the `Build Fabric`
+   workflow manually, then download the `SkinTotem-fabric-26.2` artifact.
+2. **Locally** — clone MossyPlugin into `.mossy-plugin` first:
+
+```bash
+git clone --depth 1 https://github.com/LopyMine/MossyPlugin .mossy-plugin
+./gradlew buildAndCollect+All
+```
+
+The jar ends up in `libs/SkinTotem-<version>+<mc>+fabric.jar`.
+
+---
+
 ## 👥 Credits
 
 | Role | Contributor |
