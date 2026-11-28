@@ -78,6 +78,19 @@ jobs:
           } > /tmp/comment.md
           gh issue comment 3 --body-file /tmp/comment.md || true
 
+      - name: Inspect built jar
+        if: always()
+        run: |
+          {
+            echo "### Built jar contents"
+            echo '```'
+            for j in $(find . -name '*.jar' -path '*build*' | grep -v sources | head -3); do
+              echo "== $j ($(stat -c%s "$j") bytes)"
+              unzip -l "$j" | grep -E 'skintotem/(sound|mixins|lang)|jlayer|sounds/|fabric.mod.json' | head -25
+            done
+            echo '```'
+          } >> /tmp/build.log
+
       - name: List all files (Debug)
         run: |
           echo "Listing all .jar files in the project:"
