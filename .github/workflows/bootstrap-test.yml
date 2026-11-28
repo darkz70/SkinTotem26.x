@@ -57,12 +57,19 @@ jobs:
             echo '```'
           } >> /tmp/plugin.log
 
-      - name: Build mod against mavenLocal
+      - name: Build mod with plugin as included build
         run: |
           chmod +x gradlew
-          ./gradlew buildAndCollect+All > /tmp/build.log 2>&1 || ./gradlew build > /tmp/build.log 2>&1
+          python3 - <<'EOF'
+          p = "settings.gradle"
+          t = open(p, encoding="utf-8").read()
+          t = t.replace('pluginManagement {', 'pluginManagement {\n\tincludeBuild(".plugin-src")', 1)
+          open(p, "w", encoding="utf-8").write(t)
+          print(open(p, encoding="utf-8").read()[:400])
+          EOF
+          ./gradlew build > /tmp/build.log 2>&1
           code=$?
-          tail -40 /tmp/build.log
+          tail -50 /tmp/build.log
           echo "gradle_exit=$code" >> /tmp/build.log
           exit $code
 
