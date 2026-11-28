@@ -47,7 +47,14 @@ jobs:
           exit $code
 
       - name: Show mavenLocal contents
-        run: find ~/.m2/repository/net -type f \( -name '*.jar' -o -name '*.pom' \) | sort | head -40
+        run: |
+          find ~/.m2/repository/net -type f -name '*.jar' | sort
+          echo "--- plugin markers ---"
+          find ~/.m2/repository/net/lopymine -type f | sort
+          echo "--- settings jar contents ---"
+          jar tf $(find ~/.m2/repository/net/lopymine -name '*ettings*.jar' | head -1) | grep -iE 'META-INF/gradle-plugins|implementation' || true
+          echo "--- resolved marker files ---"
+          find ~/.m2/repository/net/lopymine -path '*mossy-plugin-settings*' -type f | sort
 
       - name: Build mod against mavenLocal
         run: |
