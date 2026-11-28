@@ -27,8 +27,9 @@ import org.jetbrains.annotations.Nullable;
  * Пользовательские звуки из папки {@code config/skintotem/sounds}.
  * <p>
  * Файл с именем звука подменяет встроенный звук мода: игра запрашивает буфер по пути ресурса
- * {@code skintotem:sounds/<имя>.ogg}, а мод отдаёт свой, уже раскодированный. Ресурс-паки при этом
- * продолжают работать как обычно — папка просто удобнее, в неё можно положить файл любого формата.
+ * {@code skintotem:sounds/<имя>.ogg} (см. {@code Sound#getPath}), а мод отдаёт свой, уже
+ * раскодированный. Ресурс-паки при этом продолжают работать как обычно — папка просто удобнее,
+ * в неё можно положить файл любого формата.
  * <p>
  * Несколько файлов для одного звука становятся вариантами: при каждом воспроизведении берётся
  * случайный. Варианты задаются либо суффиксом ({@code skin_change_1.ogg}), либо вложенной папкой
@@ -168,6 +169,9 @@ public final class CustomSoundPack {
 				}
 
 				if (!variants.isEmpty()) {
+					// Ключ — тот самый Identifier, который игра передаёт в SoundBufferLibrary:
+					// Sound.getPath() превращает skintotem:<имя> в skintotem:sounds/<имя>.ogg
+					// (FileToIdConverter("sounds", ".ogg")), поэтому путь здесь с папкой sounds/.
 					found.put(SkinTotem.id("sounds/" + name + ".ogg"), variants);
 				}
 			}
