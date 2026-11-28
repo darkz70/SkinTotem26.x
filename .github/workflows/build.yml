@@ -64,6 +64,19 @@ jobs:
           ORG_GRADLE_PROJECT_gpr.user: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gpr.key: ${{ secrets.GPR_KEY }}
 
+      - name: Inspect built jar
+        if: always()
+        run: |
+          {
+            echo "### Built jar contents"
+            echo '```'
+            for j in $(find . -name '*.jar' | grep -vE 'sources|/gradle/|wrapper|\.mossy-plugin/|/.gradle/' | head -5); do
+              echo "== $j ($(stat -c%s "$j") bytes)"
+              unzip -l "$j" | grep -E 'skintotem/(sound|mixins|lang)|jlayer|sounds/|fabric.mod.json' | head -25
+            done
+            echo '```'
+          } >> /tmp/build.log
+
       - name: Report build log
         if: always()
         env:
@@ -77,19 +90,6 @@ jobs:
             echo '```'
           } > /tmp/comment.md
           gh issue comment 3 --body-file /tmp/comment.md || true
-
-      - name: Inspect built jar
-        if: always()
-        run: |
-          {
-            echo "### Built jar contents"
-            echo '```'
-            for j in $(find . -name '*.jar' | grep -vE 'sources|/gradle/|wrapper|\.mossy-plugin/|/.gradle/' | head -5); do
-              echo "== $j ($(stat -c%s "$j") bytes)"
-              unzip -l "$j" | grep -E 'skintotem/(sound|mixins|lang)|jlayer|sounds/|fabric.mod.json' | head -25
-            done
-            echo '```'
-          } >> /tmp/build.log
 
       - name: List all files (Debug)
         run: |
