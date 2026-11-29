@@ -31,8 +31,8 @@ public abstract class StandardSkinProvider implements SkinProvider {
 	}
 
 	@Override
-	public @NotNull SkinTotemData getOrLoadDoll(String value) {
-		value = value == null ? null : value.trim();
+	public @NotNull SkinTotemData getOrLoadDoll(String rawValue) {
+		String value = rawValue == null ? null : rawValue.trim();
 		if (!this.canProcess(value)) {
 			SkinTotemClient.LOGGER.warn("Value \"{}\" is not a valid doll skin value for {}, falling back to the standard doll", value, this.getClass().getSimpleName());
 			return StandardSkinTotemManager.getStandardDoll();
@@ -53,8 +53,8 @@ public abstract class StandardSkinProvider implements SkinProvider {
 	}
 
 
-	public CompletableFuture<Void> loadDoll(String value, boolean checkMaxRequests, SkinTotemData skinTotemData) {
-		value = value.trim();
+	public CompletableFuture<Void> loadDoll(String rawValue, boolean checkMaxRequests, SkinTotemData skinTotemData) {
+		final String value = rawValue.trim();
 		if (checkMaxRequests) {
 			// Max 10 requests per second
 			long now = System.currentTimeMillis();
