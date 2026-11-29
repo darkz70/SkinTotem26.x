@@ -5,6 +5,10 @@ on:
   push:
     branches: [main, 26.1, 26.2, neoforge]
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   debug_build:
     runs-on: ubuntu-latest
@@ -62,6 +66,12 @@ jobs:
             echo
           done > /tmp/apis.txt 2>&1
           cat /tmp/apis.txt
+
+      - name: Report probe (temp diagnostic)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh issue comment 3 --repo ${{ github.repository }} --body-file /tmp/apis.txt || true
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
