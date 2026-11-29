@@ -44,6 +44,25 @@ jobs:
           EOF
           grep -c "getProgramArguments()\|getJvmArguments()" "$f"
 
+      - name: Probe skin APIs (temp diagnostic)
+        if: always()
+        run: |
+          set +e
+          for u in \
+            "https://api.minecraftservices.com/minecraft/profile/lookup/name/Notch" \
+            "https://api.mojang.com/users/profiles/minecraft/Notch" \
+            "https://sessionserver.mojang.com/session/minecraft/profile/069a79f444e94726a5befca90e38aaf5?unsigned=false" \
+            "https://auth.tlauncher.org/skin/profile/texture/login/Notch" \
+            "https://skinsystem.ely.by/textures/Notch" \
+            "https://skinsystem.ely.by/skins/Notch.png" ; do
+            code=$(curl -sS -o /tmp/out -w '%{http_code}' --max-time 25 "$u")
+            size=$(stat -c%s /tmp/out 2>/dev/null || echo 0)
+            echo "== $code [$size b] $u"
+            head -c 260 /tmp/out 2>/dev/null | tr -d '\n' | cut -c1-260
+            echo
+          done > /tmp/apis.txt 2>&1
+          cat /tmp/apis.txt
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
