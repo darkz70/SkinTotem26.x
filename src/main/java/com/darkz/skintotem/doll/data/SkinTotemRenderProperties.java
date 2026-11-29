@@ -75,10 +75,13 @@ public class SkinTotemRenderProperties {
 		int hash = Objects.hash(skinTexture, capeTexture, elytraTexture, slim);
 		SkinTotemSprites cachedSprites = this.cachedFrameTextures.get(hash);
 		if (cachedSprites == null) {
-			SkinTotemSprites sprites = SkinTotemSprites.of(skinTexture, capeTexture, elytraTexture, slim, remapCape);
-			this.cachedFrameTextures.put(hash, sprites);
-			this.setFrameSprites(sprites);
+			cachedSprites = SkinTotemSprites.of(skinTexture, capeTexture, elytraTexture, slim, remapCape);
+			this.cachedFrameTextures.put(hash, cachedSprites);
 		}
+		// Assigning the freshly built sprites used to be followed by an
+		// unconditional assignment of the (still null) cache entry, which wiped
+		// the frame sprites again and made "holding player" dolls always render
+		// the fallback Steve texture.
 		this.setFrameSprites(cachedSprites);
 	}
 

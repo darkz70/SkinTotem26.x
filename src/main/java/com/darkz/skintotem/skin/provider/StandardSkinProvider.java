@@ -32,14 +32,21 @@ public abstract class StandardSkinProvider implements SkinProvider {
 
 	@Override
 	public @NotNull SkinTotemData getOrLoadDoll(String value) {
+		value = value == null ? null : value.trim();
 		if (!this.canProcess(value)) {
+			SkinTotemClient.LOGGER.warn("Value \"{}\" is not a valid doll skin value for {}, falling back to the standard doll", value, this.getClass().getSimpleName());
 			return StandardSkinTotemManager.getStandardDoll();
 		}
 
 		SkinTotemData skinTotemData = this.getDataOrCreate(value);
+		SkinTotemSprites sprites = skinTotemData.getStandardSprites();
 
-		if (skinTotemData.getStandardSprites().canStartDownloading()) {
+		if (sprites.canStartDownloading()) {
+			sprites.resetFallbackLog();
+			sprites.markDownloadAttempt();
 			this.loadDoll(value, this.maxRequestsCheckEnabled, skinTotemData);
+		} else if (sprites.getState() != LoadingState.DOWNLOADED) {
+			sprites.logFallbackOnce(value);
 		}
 
 		return skinTotemData;
@@ -47,6 +54,7 @@ public abstract class StandardSkinProvider implements SkinProvider {
 
 
 	public CompletableFuture<Void> loadDoll(String value, boolean checkMaxRequests, SkinTotemData skinTotemData) {
+		value = value.trim();
 		if (checkMaxRequests) {
 			// Max 10 requests per second
 			long now = System.currentTimeMillis();
@@ -89,6 +97,7 @@ public abstract class StandardSkinProvider implements SkinProvider {
 					}
 
 					textures.setState(state);
+					SkinTotemClient.LOGGER.warn("[SkinTotem] Skin lookup for \"{}\" failed via {} (status {}, state {}), will retry later", value, this.getClass().getSimpleName(), response.statusCode(), state);
 					return;
 				}
 
@@ -111,20 +120,24 @@ public abstract class StandardSkinProvider implements SkinProvider {
 				};
 
 				SuccessAction onSuccess = (sprite) -> {
-					textures.setSkinSprite(sprite);
-					textures.setState(LoadingState.DOWNLOADED);
+					textures.onSkinSpriteReady(sprite);
+					if (sprite != null && sprite.isUploaded()) {
+						textures.setState(LoadingState.DOWNLOADED);
+					}
+					SkinTotemClient.LOGGER.info("Loaded doll skin for \"{}\" from {}", value, this.getClass().getSimpleName());
 				};
 
+				SkinTotemClient.LOGGER.debug("Downloading doll skin for \"{}\" from {}", value, parsedSkinData.getSkinUrl());
 				PlayerSkinUtils.downloadSkin(parsedSkinData.getSkinUrl(), skinId, onSuccess, onFailed, true);
 
 				if (parsedSkinData.getCapeUrl() != null) {
 					Identifier capeId = this.getCapeId(value);
-					PlayerSkinUtils.downloadSkin(parsedSkinData.getCapeUrl(), capeId, textures::setCapeSprite, null, false);
+					PlayerSkinUtils.downloadSkin(parsedSkinData.getCapeUrl(), capeId, textures::onCapeSpriteReady, null, false);
 				}
 
 				if (parsedSkinData.getElytraUrl() != null) {
 					Identifier elytraId = this.getElytraId(value);
-					PlayerSkinUtils.downloadSkin(parsedSkinData.getElytraUrl(), elytraId, textures::setElytraSprite, null, false);
+					PlayerSkinUtils.downloadSkin(parsedSkinData.getElytraUrl(), elytraId, textures::onElytraSpriteReady, null, false);
 				}
 
 				break;

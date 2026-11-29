@@ -89,7 +89,7 @@ public class TLauncherAPI {
                 skinUrl = root.get("skinURL").getAsString();
                 if (root.has("slim")) slim = root.get("slim").getAsBoolean();
                 if (root.has("cloakURL")) capeUrl = root.get("cloakURL").getAsString();
-                return new ParsedSkinData(skinUrl, capeUrl, null, slim);
+                return new ParsedSkinData(normalizeUrl(skinUrl), normalizeUrl(capeUrl), null, slim);
             }
 
             // Формат 2: base64 (как Mojang) { "properties": [{ "name": "textures", "value": "base64..." }] }
@@ -114,13 +114,13 @@ public class TLauncherAPI {
                     }
                     break;
                 }
-                return new ParsedSkinData(skinUrl, capeUrl, null, slim);
+                return new ParsedSkinData(normalizeUrl(skinUrl), normalizeUrl(capeUrl), null, slim);
             }
 
             // Формат 3: прямой URL строкой
             if (root.has("url")) {
                 skinUrl = root.get("url").getAsString();
-                return new ParsedSkinData(skinUrl, null, null, false);
+                return new ParsedSkinData(normalizeUrl(skinUrl), null, null, false);
             }
 
             // Формат 4: { "SKIN": { "url": "..." }, "CAPE": { "url": "..." } }
@@ -140,7 +140,7 @@ public class TLauncherAPI {
                 capeUrl = capeObj.has("url") ? capeObj.get("url").getAsString() : null;
             }
             if (skinUrl != null) {
-                return new ParsedSkinData(skinUrl, capeUrl, null, slim);
+                return new ParsedSkinData(normalizeUrl(skinUrl), normalizeUrl(capeUrl), null, slim);
             }
 
             return null;
@@ -148,5 +148,20 @@ public class TLauncherAPI {
             SkinTotemClient.LOGGER.error("[TLauncherAPI] Ошибка парсинга ответа для {}: ", nickname, e);
             return null;
         }
+    }
+
+    /**
+     * TLauncher hands out plain http:// texture URLs
+     * (e.g. http://auth.tlauncher.org/skin/fileservice/skins/skin_notch.png),
+     * which fail on clients that cannot follow a plain-http redirect chain.
+     * Prefer https, the download helper falls back to http if needed.
+     */
+    @Nullable
+    private static String normalizeUrl(@Nullable String url) {
+        if (url == null) return null;
+        if (url.startsWith("http://")) {
+            return "https://" + url.substring("http://".length());
+        }
+        return url;
     }
 }

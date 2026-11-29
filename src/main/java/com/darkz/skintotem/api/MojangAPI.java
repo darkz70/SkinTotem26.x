@@ -142,7 +142,7 @@ public class MojangAPI {
 		} catch (Exception e) {
 			SkinTotemClient.LOGGER.error("Failed to load skin textures for {}: ", nickname, e);
 		}
-		return null;
+		return Response.empty(-1);
 	}
 
 	private static @NotNull ParsedSkinData parseSkinData(@NotNull JsonObject jsonObject) {
@@ -150,17 +150,38 @@ public class MojangAPI {
 		String capeUrl = null;
 		String skinModel = "default";
 
-		for (JsonElement jsonElement : jsonObject.get("properties").getAsJsonArray()) {
+		JsonElement properties = jsonObject.get("properties");
+		if (properties == null || !properties.isJsonArray()) {
+			// Profiles without a textures property (e.g. some cracked/offline
+			// accounts) simply have no skin to show.
+			return new ParsedSkinData(null, null, null, false);
+		}
+
+		for (JsonElement jsonElement : properties.getAsJsonArray()) {
 			JsonObject propertiesObject = jsonElement.getAsJsonObject();
 			if (!propertiesObject.get("name").getAsString().equals("textures")) {
 				continue;
 			}
 			JsonElement valueElement = propertiesObject.get("value");
+			if (valueElement == null) {
+				continue;
+			}
 			String jsonSkinData = new String(Base64.getDecoder().decode(valueElement.getAsString()), StandardCharsets.UTF_8);
 			JsonObject jsonSkinObject = GSON.fromJson(jsonSkinData, JsonObject.class);
-			JsonObject skinTexturesObject = jsonSkinObject.get("textures").getAsJsonObject();
+			JsonElement texturesElement = jsonSkinObject == null ? null : jsonSkinObject.get("textures");
+			if (texturesElement == null || !texturesElement.isJsonObject()) {
+				continue;
+			}
+			JsonObject skinTexturesObject = texturesElement.getAsJsonObject();
 
-			JsonObject skinObject = skinTexturesObject.get("SKIN").getAsJsonObject();
+			JsonElement skinElement = skinTexturesObject.get("SKIN");
+			if (skinElement == null || !skinElement.isJsonObject()) {
+				continue;
+			}
+			JsonObject skinObject = skinElement.getAsJsonObject();
+			if (!skinObject.has("url")) {
+				continue;
+			}
 			skinUrl = skinObject.get("url").getAsString();
 
 			if (skinTexturesObject.has("CAPE")) {
@@ -168,9 +189,11 @@ public class MojangAPI {
 				capeUrl = capeObject.get("url").getAsString();
 			}
 
-			if (skinObject.has("metadata")) {
+			if (skinObject.has("metadata") && skinObject.get("metadata").isJsonObject()) {
 				JsonObject skinMetadataObject = skinObject.get("metadata").getAsJsonObject();
-				skinModel = skinMetadataObject.get("model").getAsString();
+				if (skinMetadataObject.has("model")) {
+					skinModel = skinMetadataObject.get("model").getAsString();
+				}
 			}
 			break;
 		}

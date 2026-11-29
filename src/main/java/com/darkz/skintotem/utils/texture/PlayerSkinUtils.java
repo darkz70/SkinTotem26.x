@@ -16,7 +16,15 @@ public class PlayerSkinUtils {
 
 	public static void downloadSkin(@NotNull String textureUrl, @NotNull Identifier textureId, @Nullable SuccessAction onSuccessRegistration, @Nullable FailedAction onFailedRegistration, boolean skin) {
 		try {
-			NativeImage nativeImage = download(textureUrl);
+			@Nullable NativeImage nativeImage = download(textureUrl);
+			if (nativeImage == null) {
+				// Not every host serves skins over https (TLauncher, for example, hands
+				// out plain http:// URLs); retry before declaring the skin broken.
+				nativeImage = downloadWithFallback(textureUrl);
+			}
+			if (nativeImage == null) {
+				throw new IOException("Could not download skin texture from " + textureUrl);
+			}
 			NativeImage image = skin ? remapSkinTexture(nativeImage) : remapTextureToStandardSize(nativeImage, true);
 			SkinTotemAtlasSpriteManager.registerSpecialSkinSprite(textureId, image, true, (sprite) -> {
 				if (onSuccessRegistration != null) {
@@ -31,6 +39,30 @@ public class PlayerSkinUtils {
 		}
 	}
 
+	/**
+	 * Tries the URL as-is and then with the opposite scheme, so both
+	 * http-only and https-only skin hosts work.
+	 */
+	@Nullable
+	private static NativeImage downloadWithFallback(@NotNull String textureUrl) {
+		String alternate = null;
+		if (textureUrl.startsWith("https://")) {
+			alternate = "http://" + textureUrl.substring("https://".length());
+		} else if (textureUrl.startsWith("http://")) {
+			alternate = "https://" + textureUrl.substring("http://".length());
+		}
+		if (alternate == null) {
+			return null;
+		}
+		try {
+			return download(alternate);
+		} catch (Exception e) {
+			SkinTotemClient.LOGGER.debug("Alternate skin URL {} failed too: {}", alternate, e.getMessage());
+			return null;
+		}
+	}
+
+	@Nullable
 	public static NativeImage download(String uri) throws IOException {
 		HttpURLConnection connection = null;
 		SkinTotemClient.LOGGER.debug("Downloading HTTP texture from {}", uri);
