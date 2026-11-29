@@ -5,10 +5,6 @@ on:
   push:
     branches: [main, 26.1, 26.2, neoforge]
 
-permissions:
-  contents: read
-  issues: write
-
 jobs:
   debug_build:
     runs-on: ubuntu-latest
@@ -48,56 +44,17 @@ jobs:
           EOF
           grep -c "getProgramArguments()\|getJvmArguments()" "$f"
 
-      - name: Probe skin APIs (temp diagnostic)
-        if: always()
-        run: |
-          set +e
-          for u in \
-            "https://api.minecraftservices.com/minecraft/profile/lookup/name/Notch" \
-            "https://api.mojang.com/users/profiles/minecraft/Notch" \
-            "https://sessionserver.mojang.com/session/minecraft/profile/069a79f444e94726a5befca90e38aaf5?unsigned=false" \
-            "https://auth.tlauncher.org/skin/profile/texture/login/Notch" \
-            "https://skinsystem.ely.by/textures/Notch" \
-            "https://skinsystem.ely.by/skins/Notch.png" ; do
-            code=$(curl -sS -o /tmp/out -w '%{http_code}' --max-time 25 "$u")
-            size=$(stat -c%s /tmp/out 2>/dev/null || echo 0)
-            echo "== $code [$size b] $u"
-            head -c 260 /tmp/out 2>/dev/null | tr -d '\n' | cut -c1-260
-            echo
-          done > /tmp/apis.txt 2>&1
-          cat /tmp/apis.txt
-
-      - name: Report probe (temp diagnostic)
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh issue comment 3 --repo ${{ github.repository }} --body-file /tmp/apis.txt || true
-
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build with Gradle
-        run: ./gradlew buildAndCollect+All --stacktrace > /tmp/build.log 2>&1 || true
+        run: ./gradlew buildAndCollect+All || ./gradlew buildAndCollect || ./gradlew build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
           GPR_KEY: ${{ secrets.GPR_KEY }}
           ORG_GRADLE_PROJECT_gpr.user: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gpr.key: ${{ secrets.GPR_KEY }}
-
-      - name: Report log (temp)
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          {
-            echo "Build log for $RUN_URL"
-            echo '```'
-            grep -E "error:|warning:|BUILD FAILED|Caused by|\.java:[0-9]+" /tmp/build.log | head -80
-            echo '```'
-          } > /tmp/c.md
-          gh issue comment 3 --body-file /tmp/c.md || true
 
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
