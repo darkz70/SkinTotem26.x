@@ -36,7 +36,10 @@ jobs:
           text = pathlib.Path('/tmp/api-meta.xml').read_text(errors='replace')
           versions = re.findall(r'<version>(.*?)</version>', text)
           print(f"::error::META-LEN {len(text)} VERSIONS {len(versions)}")
-          for version in versions[-30:]:
+          for version in versions:
+              if version.startswith('26.2.'):
+                  print(f"::error::V262 {version}")
+          for version in versions[-3:]:
               print(f"::error::VER {version}")
           EOF
 
