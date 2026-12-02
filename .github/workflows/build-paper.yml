@@ -34,13 +34,19 @@ jobs:
           python3 - <<'EOF'
           import pathlib, re
           text = pathlib.Path('/tmp/api-meta.xml').read_text(errors='replace')
-          versions = re.findall(r'<version>(.*?)</version>', text)
-          print(f"::error::META-LEN {len(text)} VERSIONS {len(versions)}")
+          versions = [v for v in re.findall(r'<version>(.*?)</version>', text) if v.startswith('26.2.build')]
+          versions.sort(key=lambda v: int(re.search(r'build\.(\d+)', v).group(1)))
+          chunk = []
+          size = 0
           for version in versions:
-              if version.startswith('26.2.'):
-                  print(f"::error::V262 {version}")
-          for version in versions[-3:]:
-              print(f"::error::VER {version}")
+              chunk.append(version)
+              size += len(version) + 1
+              if size > 850:
+                  print('::error::' + ' '.join(chunk))
+                  chunk, size = [], 0
+          if chunk:
+              print('::error::' + ' '.join(chunk))
+          print(f"::error::TOTAL26.2 {len(versions)}")
           EOF
 
       - name: Build plugin
