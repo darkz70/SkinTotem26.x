@@ -12,7 +12,7 @@ repositories {
 
 dependencies {
     // Paper 26.2 API. Provided by the server at runtime -> compileOnly.
-    compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
 }
 
 java {

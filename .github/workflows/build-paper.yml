@@ -26,29 +26,6 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./paper/gradlew
 
-      - name: Probe Paper API versions
-        if: always()
-        shell: bash
-        run: |
-          curl -s https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/maven-metadata.xml -o /tmp/api-meta.xml || true
-          python3 - <<'EOF'
-          import pathlib, re
-          text = pathlib.Path('/tmp/api-meta.xml').read_text(errors='replace')
-          versions = [v for v in re.findall(r'<version>(.*?)</version>', text) if v.startswith('26.2.build')]
-          versions.sort(key=lambda v: int(re.search(r'build\.(\d+)', v).group(1)))
-          chunk = []
-          size = 0
-          for version in versions:
-              chunk.append(version)
-              size += len(version) + 1
-              if size > 850:
-                  print('::error::' + ' '.join(chunk))
-                  chunk, size = [], 0
-          if chunk:
-              print('::error::' + ' '.join(chunk))
-          print(f"::error::TOTAL26.2 {len(versions)}")
-          EOF
-
       - name: Build plugin
         id: build
         continue-on-error: true
