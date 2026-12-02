@@ -1,0 +1,26 @@
+# Bukkit forbids '[' and ']' inside a plugin name (see PluginDescriptionFile#VALID_NAME),
+# so the technical name is "VDS Skin Totem" while every message/prefix uses "[VDS]Skin Totem".
+name: VDS Skin Totem
+version: '${version}'
+main: com.darkz.skintotem.paper.VdsSkinTotemPlugin
+api-version: '26.2'
+prefix: '[VDS]Skin Totem'
+description: Replaces the Totem of Undying with a player doll that uses its holder's own skin. Fully server-side, no client mods required.
+authors: [Darkz, KlashRaick, LopyMine]
+website: https://github.com/darkz70/SkinTotem26.x
+folia-supported: false
+
+commands:
+  skintotem:
+    description: Main command of [VDS]Skin Totem
+    usage: /skintotem help
+    aliases: [st, vdsskintotem, skin-totem, vdsskintotem]
+    permission: vdsskintotem.use
+
+permissions:
+  vdsskintotem.use:
+    description: Access to /skintotem help, pack, skin and info
+    default: true
+  vdsskintotem.admin:
+    description: Access to /skintotem reload, refresh and pack all
+    default: op

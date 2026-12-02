@@ -246,6 +246,21 @@ The jar ends up in `libs/SkinTotem-<version>+<mc>+fabric.jar`.
 
 ---
 
+## 🧩 Paper 26.2 plugin
+
+The client mod is mirrored as a **server-side Paper 26.2 plugin** — no client mods
+required, every vanilla player sees the doll:
+
+* `/skintotem` — help, pack resend, skins, reload
+* totems get a `minecraft:profile` component (holder's skin or a nickname from an anvil)
+* the model is replaced through a tiny resource pack the plugin builds and serves itself
+
+A Paper plugin cannot re-render the client, so the doll is a 3D player head (bust)
+instead of the full body the Fabric mod draws. Details, commands and config:
+ [`paper/README.md`](paper/README.md) · build: `cd paper && ./gradlew build`.
+
+---
+
 ## 👥 Credits
 
 | Role | Contributor |
