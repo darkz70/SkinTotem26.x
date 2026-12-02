@@ -98,9 +98,11 @@ public final class ProfileStamper {
 
         if (!force && plugin.settings().keepExistingProfile) {
             ResolvableProfile current = item.getData(DataComponentTypes.PROFILE);
-            if (current != null && firstTexture(current) != null) {
+            if (current != null && firstTexture(current) != null && !belongsTo(current, holder)) {
+                // Чужой скин (выдан командой или другим плагином) не трогаем.
                 return null;
             }
+            // Свой скин обновляем, если игрок его сменил: stamp() сравнит текстуры.
         }
 
         SkinData own = skins.skinOf(holder);
@@ -113,6 +115,11 @@ public final class ProfileStamper {
             return skins.cachedByName(fallback);
         }
         return null;
+    }
+
+    private static boolean belongsTo(ResolvableProfile profile, Player holder) {
+        String name = profile.name();
+        return name != null && holder.getName() != null && name.equalsIgnoreCase(holder.getName());
     }
 
     private static String firstTexture(ResolvableProfile profile) {

@@ -14,7 +14,7 @@ commands:
   skintotem:
     description: Main command of [VDS]Skin Totem
     usage: /skintotem help
-    aliases: [st, vdsskintotem, skin-totem, vdsskintotem]
+    aliases: [st, vdsskintotem, skin-totem]
     permission: vdsskintotem.use
 
 permissions:
