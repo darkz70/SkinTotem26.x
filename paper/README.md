@@ -133,6 +133,8 @@ cd paper
 # jar: paper/build/libs/VDS-Skin-Totem-1.0.0-paper.jar
 ```
 
+Зависимость: `compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")`
+(с 26.x Paper отказался от `-R0.1-SNAPSHOT`, версии теперь вида `26.2.build.N-stable`).
 Нужна Java 25 (тулчейн Gradle 9.5) и Maven-репозиторий PaperMC.
 Готовый jar также собирается workflow **Build Paper plugin**
 (`.github/workflows/build-paper.yml`) и лежит в артефактах запуска.
