@@ -42,11 +42,16 @@ jobs:
           python3 - <<'EOF'
           import pathlib
           lines = pathlib.Path('/tmp/build.log').read_text(errors='replace').splitlines()
-          problems = [l for l in lines if 'error:' in l or l.startswith('e: ') or 'FAILURE:' in l or 'What went wrong' in l]
-          for line in problems[:25]:
-              print(f"::error::{line.strip()[:900]}")
-          print("::error::---- tail of build log ----")
-          for line in lines[-45:]:
+          for i, line in enumerate(lines):
+              if 'What went wrong' in line:
+                  for extra in lines[i:i + 25]:
+                      print(f"::error::{extra.strip()[:900]}")
+                  break
+          for line in lines:
+              if 'error:' in line or line.startswith('e: '):
+                  print(f"::error::{line.strip()[:900]}")
+          print("::error::---- tail ----")
+          for line in lines[-25:]:
               print(f"::error::{line.strip()[:900]}")
           EOF
 
