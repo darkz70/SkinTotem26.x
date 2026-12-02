@@ -27,8 +27,32 @@ jobs:
         run: chmod +x ./paper/gradlew
 
       - name: Build plugin
+        id: build
+        continue-on-error: true
         working-directory: paper
-        run: ./gradlew build --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon --console=plain --stacktrace 2>&1 | tee /tmp/build.log
+
+      - name: Report build problems as annotations
+        if: steps.build.outcome == 'failure'
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          lines = pathlib.Path('/tmp/build.log').read_text(errors='replace').splitlines()
+          problems = [l for l in lines if 'error:' in l or l.startswith('e: ') or 'FAILURE:' in l or 'What went wrong' in l]
+          for line in problems[:25]:
+              print(f"::error::{line.strip()[:900]}")
+          print("::error::---- tail of build log ----")
+          for line in lines[-45:]:
+              print(f"::error::{line.strip()[:900]}")
+          EOF
+
+      - name: Fail if the build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Upload plugin jar
         uses: actions/upload-artifact@v4
