@@ -31,12 +31,15 @@ public final class PluginSettings {
     public final float soundPitch;
 
     public final boolean packEnabled;
+    public final ResourcePackMode packMode;
+    public final java.util.UUID packId;
+    public final boolean packRemindOnDecline;
+    public final int packJoinDelayTicks;
     public final boolean packBuiltinServer;
     public final String packBind;
     public final int packPort;
     public final String packPublicAddress;
     public final String packUrlOverride;
-    public final boolean packForce;
     public final String packPromptRu;
     public final String packPromptEn;
     public final int packMinFormat;
@@ -70,7 +73,13 @@ public final class PluginSettings {
         this.packPort = clamp(config.getInt("resource-pack.port", 8080), 1, 65535);
         this.packPublicAddress = config.getString("resource-pack.public-address", "");
         this.packUrlOverride = config.getString("resource-pack.url", "");
-        this.packForce = config.getBoolean("resource-pack.force", false);
+        this.packMode = ResourcePackMode.parse(
+            config.getString("resource-pack.mode", ""),
+            config.getBoolean("resource-pack.force", false)
+        );
+        this.packId = parsePackId(config.getString("resource-pack.id", ""));
+        this.packRemindOnDecline = config.getBoolean("resource-pack.remind-on-decline", true);
+        this.packJoinDelayTicks = clamp(config.getInt("resource-pack.join-delay-ticks", 10), 0, 20 * 60);
         this.packPromptRu = config.getString("resource-pack.prompt-ru", "");
         this.packPromptEn = config.getString("resource-pack.prompt-en", "");
         this.packMinFormat = clamp(config.getInt("resource-pack.min-format", 84), 1, 9999);
@@ -92,6 +101,21 @@ public final class PluginSettings {
             prompt = this.packPromptRu;
         }
         return prompt == null ? "" : prompt;
+    }
+
+    /** ID пака: клиент запоминает решение по нему и больше не спрашивает. */
+    public static final java.util.UUID DEFAULT_PACK_ID =
+        java.util.UUID.fromString("9f1c9b4e-3f7a-4c1d-8d2e-6b5a4c3d2e1f");
+
+    private static java.util.UUID parsePackId(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_PACK_ID;
+        }
+        try {
+            return java.util.UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException exception) {
+            return DEFAULT_PACK_ID;
+        }
     }
 
     private static int clamp(int value, int min, int max) {

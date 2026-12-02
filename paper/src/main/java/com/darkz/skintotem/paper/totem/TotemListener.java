@@ -1,6 +1,10 @@
 package com.darkz.skintotem.paper.totem;
 
 import com.darkz.skintotem.paper.VdsSkinTotemPlugin;
+import com.darkz.skintotem.paper.config.ResourcePackMode;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -11,6 +15,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
 /**
  * Держит скины в тотемах актуальными: вход, смена слота, клики в инвентаре,
@@ -19,6 +25,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 public final class TotemListener implements Listener {
 
     private final VdsSkinTotemPlugin plugin;
+    private final Set<UUID> declinedNotified = ConcurrentHashMap.newKeySet();
 
     public TotemListener(VdsSkinTotemPlugin plugin) {
         this.plugin = plugin;
@@ -27,10 +34,36 @@ public final class TotemListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        this.declinedNotified.remove(player.getUniqueId());
         this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> {
             this.plugin.sendPack(player);
             this.plugin.stamper().applyTo(player, false);
-        }, 20L);
+        }, Math.max(1L, this.plugin.settings().packJoinDelayTicks));
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        this.declinedNotified.remove(event.getPlayer().getUniqueId());
+    }
+
+    /**
+     * Игрок отказался от пака: один раз за сессию подсказываем, как включить
+     * фигурки. В режиме REQUIRED клиента отключит сама игра — там не мешаем.
+     */
+    @EventHandler
+    public void onResourcePackStatus(PlayerResourcePackStatusEvent event) {
+        if (event.getStatus() != PlayerResourcePackStatusEvent.Status.DECLINED) {
+            return;
+        }
+        if (!this.plugin.settings().packRemindOnDecline
+            || this.plugin.settings().packMode == ResourcePackMode.REQUIRED) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!this.declinedNotified.add(player.getUniqueId())) {
+            return;
+        }
+        player.sendMessage(this.plugin.messages().get("pack.declined", this.plugin.packUrl()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

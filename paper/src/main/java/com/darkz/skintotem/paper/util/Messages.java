@@ -74,6 +74,9 @@ public final class Messages {
         this.ru.put("help.6", "&e/skintotem refresh [ник] &7— сбросить кэш скинов");
         this.ru.put("help.7", "&e/skintotem reload &7— перечитать config.yml");
         this.ru.put("help.tip", "&7Переименуйте тотем в наковальне на ник игрока, чтобы взять его скин.");
+        this.ru.put("pack.declined",
+            "&eВы отклонили ресурспак [VDS]Skin Totem &7— тотемы останутся обычными. "
+                + "Включите пак командой &f/skintotem pack &7или в настройках сервера (Server Resource Packs: Enabled). Ссылка: &b%s");
         this.ru.put("pack.prompt", "Примите ресурспак, чтобы видеть фигурки игроков вместо тотемов");
     }
 
@@ -109,6 +112,9 @@ public final class Messages {
         this.en.put("help.6", "&e/skintotem refresh [name] &7— drop the skin cache");
         this.en.put("help.7", "&e/skintotem reload &7— reload config.yml");
         this.en.put("help.tip", "&7Rename a totem to a player name in an anvil to use that player's skin.");
+        this.en.put("pack.declined",
+            "&eYou declined the [VDS]Skin Totem resource pack &7— totems stay vanilla. "
+                + "Enable it with &f/skintotem pack &7or set Server Resource Packs to Enabled. URL: &b%s");
         this.en.put("pack.prompt", "Accept the resource pack to see player dolls instead of totems");
     }
 }

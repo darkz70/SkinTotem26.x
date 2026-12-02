@@ -9,8 +9,6 @@ import com.darkz.skintotem.paper.skin.SkinService;
 import com.darkz.skintotem.paper.totem.ProfileStamper;
 import com.darkz.skintotem.paper.totem.TotemListener;
 import com.darkz.skintotem.paper.util.Messages;
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -169,14 +167,18 @@ public final class VdsSkinTotemPlugin extends JavaPlugin {
         }
         String url = packUrl();
         byte[] hash = this.packBuilder.hash();
-        Component prompt = Component.text(this.settings.packPrompt());
+        // SILENT: без текста-подсказки и без требования — клиенты с включённым
+        // автоприёмом применяют пак молча. REQUIRED: отказаться нельзя.
+        Component prompt = this.settings.packMode.withPromptText()
+            ? Component.text(this.settings.packPrompt())
+            : null;
         try {
             player.setResourcePack(
-                UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8)),
+                this.settings.packId,
                 url,
                 hash.length == 0 ? null : hash,
                 prompt,
-                this.settings.packForce
+                this.settings.packMode.required()
             );
         } catch (RuntimeException exception) {
             getLogger().log(Level.WARNING, "Не удалось отправить ресурспак игроку " + player.getName(), exception);
