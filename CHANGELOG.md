@@ -1,5 +1,21 @@
 # Changelog
 
+## Minecraft 26.4 compatibility
+
+### English
+
+- Added Fabric and NeoForge build targets for Minecraft **26.4** while retaining 26.3.
+- Updated the 26.4 build toolchain and libraries: Fabric Loader 0.20.1, Fabric API 0.169.4, NeoForge 26.4.0.9-beta, YACL 3.9.12, Mod Menu 22.0.0-rc.1, Sodium 0.9.4, and the 26.4-compatible Emotecraft/Player Animation Library APIs.
+- Updated the active development target and documentation for Java 25 / Minecraft 26.4.
+
+### Русский
+
+- Добавлены сборки Fabric и NeoForge для Minecraft **26.4**; поддержка 26.3 сохранена.
+- Обновлены инструменты и библиотеки для 26.4: Fabric Loader 0.20.1, Fabric API 0.169.4, NeoForge 26.4.0.9-beta, YACL 3.9.12, Mod Menu 22.0.0-rc.1, Sodium 0.9.4 и совместимые с 26.4 API Emotecraft/Player Animation Library.
+- Обновлены активная версия для разработки и документация для Java 25 / Minecraft 26.4.
+
+> This adds the 26.4 build configuration, not a verified runtime port: 26.4 changed GUI extraction and command argument APIs, so source migration and compile/game testing are still required. NeoForge 26.4 is currently a beta.
+
 ## 2.2.1 — NeoForge port
 
 ### English

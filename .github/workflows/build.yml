@@ -3,9 +3,9 @@ name: Build
 on:
   workflow_dispatch:
   push:
-    branches: [main, 26.3, neoforge]
+    branches: [main, 26.3, 26.4, neoforge]
   pull_request:
-    branches: [main, 26.3, neoforge]
+    branches: [main, 26.3, 26.4, neoforge]
 
 concurrency:
   group: build-${{ github.event.pull_request.number || github.ref }}

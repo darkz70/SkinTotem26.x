@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| JDK | **25** (Minecraft 26.3 requires it; JDK 21 will not work) |
+| JDK | **25** (Minecraft 26.4 requires it; JDK 21 will not work) |
 | OS | any — Linux/macOS/Windows |
 | Internet | the first build downloads Minecraft, NeoForge and the Gradle plugins |
 | RAM | `gradle.properties` asks for `-Xmx24G`; on a smaller machine lower it, e.g. `org.gradle.jvmargs=-Xmx4G` |
@@ -32,9 +32,9 @@ uses. Without the scripts:
 ### Where the jars end up
 
 ```
-libs/SkinTotem-2.2.1+26.3+fabric.jar
-libs/SkinTotem-2.2.1+26.3+neoforge.jar
-versions/<loader>-26.3/build/libs/SkinTotem-2.2.1+26.3+<loader>.jar   (same file)
+libs/SkinTotem-2.2.1+<mc>+<loader>.jar
+versions/<loader>-<mc>/build/libs/SkinTotem-2.2.1+<mc>+<loader>.jar   (same file)
+# <mc> is 26.3 or 26.4
 ```
 
 Only these files go into `mods/`. Everything else produced by the build — `minecraft-patched-*.jar`,
@@ -78,7 +78,7 @@ Fletching Table plugins and goes down from time to time. Just rerun the build; t
 
 | | |
 |---|---|
-| JDK | **25** (этого требует Minecraft 26.3; на JDK 21 сборка не пойдёт) |
+| JDK | **25** (этого требует Minecraft 26.4; на JDK 21 сборка не пойдёт) |
 | ОС | любая — Linux/macOS/Windows |
 | Интернет | первая сборка качает Minecraft, NeoForge и плагины Gradle |
 | ОЗУ | в `gradle.properties` стоит `-Xmx24G`; на слабой машине уменьшите, например `org.gradle.jvmargs=-Xmx4G` |
@@ -104,9 +104,9 @@ Fletching Table plugins and goes down from time to time. Just rerun the build; t
 ### Куда кладутся jar-файлы
 
 ```
-libs/SkinTotem-2.2.1+26.3+fabric.jar
-libs/SkinTotem-2.2.1+26.3+neoforge.jar
-versions/<loader>-26.3/build/libs/SkinTotem-2.2.1+26.3+<loader>.jar   (тот же файл)
+libs/SkinTotem-2.2.1+<mc>+<loader>.jar
+versions/<loader>-<mc>/build/libs/SkinTotem-2.2.1+<mc>+<loader>.jar   (тот же файл)
+# <mc> — 26.3 или 26.4
 ```
 
 В папку `mods/` кладут **только** эти файлы. Всё остальное, что появляется при сборке —
