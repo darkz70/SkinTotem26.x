@@ -14,10 +14,17 @@ import org.spongepowered.asm.mixin.injection.At;
 @ExtensionMethod(ItemStackExtension.class)
 public class AnvilMenuMixin {
 
+	//? if fabric {
 	@WrapOperation(
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getHoverName()Lnet/minecraft/network/chat/Component;"),
 			method = "createResult"
 	)
+	//?} elif neoforge {
+	/*@WrapOperation(
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getHoverName()Lnet/minecraft/network/chat/Component;"),
+			method = "createResultInternal"
+	)
+	*///?}
 	private Component swapItemName(ItemStack stack, Operation<Component> original) {
 		if (!SkinTotemClient.canProcess(stack)) {
 			return original.call(stack);
