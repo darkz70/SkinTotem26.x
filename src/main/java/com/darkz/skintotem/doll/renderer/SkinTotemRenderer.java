@@ -80,6 +80,7 @@ public class SkinTotemRenderer {
 	}
 
 	public static void renderPreview(GuiGraphicsExtractor context, int x, int y, int width, int height, float size, @Nullable SkinTotemData data, DollRenderContext renderContext) {
+		com.darkz.skintotem.utils.DiagLog.log("add", "data=" + (data != null) + " x=" + x + " y=" + y + " w=" + width + " h=" + height + " size=" + size + " scissor=" + context.scissorStack.peek());
 		if (data == null) {
 			long currentTime = Util.getMillis();
 			float rotationSpeed = 0.05f;

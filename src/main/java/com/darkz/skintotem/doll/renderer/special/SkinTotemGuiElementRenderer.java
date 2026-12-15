@@ -69,6 +69,13 @@ public class SkinTotemGuiElementRenderer extends PictureInPictureRenderer<SkinTo
 
 	@Override
 	protected void renderToTexture(SkinTotemRenderState state, PoseStack matrices, SubmitNodeCollector submitNodeCollector) {
+		com.darkz.skintotem.utils.DiagLog.log("r2t",
+				"ctx=" + state.renderContext()
+						+ " data=" + (state.data() != null)
+						+ " stack=" + (state.stack() != null)
+						+ " size=" + state.size()
+						+ " atlas=" + (com.darkz.skintotem.atlas.manager.SkinTotemAtlasManager.getNullableAtlasTexture() != null)
+						+ (state.data() != null ? " sprite=" + state.data().getSpritesToRender().getSkinSprite().getSpriteId() : ""));
 		if (state.renderContext() == DollRenderContext.D_PREVIEW && state.data() != null) {
 			SkinTotemRenderer.renderDataPreview(matrices, submitNodeCollector, () -> {}, state.size() + 1, state.data());
 		} else if (state.stack() != null) {

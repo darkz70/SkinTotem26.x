@@ -69,7 +69,9 @@ public class GuiRendererMixin {
 
 		SkinTotemGuiElementRenderer guiRenderer = data.getGuiRenderer();
 		guiRenderer.setActive(true);
+		com.darkz.skintotem.utils.DiagLog.log("prepare", "guiScale=" + windowScaleFactor + " renderer=" + System.identityHashCode(guiRenderer));
 		guiRenderer.prepare(skinTotemRenderState, this.renderState, this.featureRenderDispatcher, windowScaleFactor);
+		com.darkz.skintotem.utils.DiagLog.log("prepare-done", "blit added");
 		cir.setReturnValue(true);
 	}
 	*///?}
