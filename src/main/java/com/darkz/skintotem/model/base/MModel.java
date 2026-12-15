@@ -121,13 +121,16 @@ public class MModel {
 
 	public void draw(PoseStack matrices, SubmitNodeCollector collector, TextureAtlas atlas, RenderType atlasRenderLayer, AtlasSprite mainSprite, Map<String, AtlasSprite> requestedParts, int light, int overlay, int color) {
 		AtlasSprite providedSprite = requestedParts.get(this.getName());
+		com.darkz.skintotem.utils.DiagLog.log("mdraw", "part=" + this.getName() + " visible=" + this.visible + " skipRendering=" + this.skipRendering + " skipDraw=" + this.skipDraw + " cuboids=" + this.mCuboids.size() + " children=" + this.mChildrenModels.size() + " builtin=" + (this.builtinTexture != null));
 
 		if ((this.skipRendering && providedSprite == null) || (!this.visible) || (this.mCuboids.isEmpty() && this.mChildren.isEmpty())) {
+			com.darkz.skintotem.utils.DiagLog.log("mdraw-skip", "part=" + this.getName() + " reason=early-return");
 			return;
 		}
 
 		AtlasSprite currentSpriteId = this.builtinTexture == null ? providedSprite == null ? mainSprite : providedSprite : this.builtinTexture;
 		if (currentSpriteId == null) {
+			com.darkz.skintotem.utils.DiagLog.log("mdraw-skip", "part=" + this.getName() + " reason=null-sprite");
 			return;
 		}
 
@@ -136,6 +139,7 @@ public class MModel {
 		if (!this.skipDraw && !this.mCuboids.isEmpty()) {
 			TextureAtlasSprite currentSprite = atlas.getSprite(currentSpriteId.getSpriteId());
 			collector.submitCustomGeometry(matrices, atlasRenderLayer, (pose, buffer) -> {
+				com.darkz.skintotem.utils.DiagLog.log("submitted", "part=" + this.getName() + " sprite=" + currentSpriteId.getSpriteId() + " atlasSpriteNull=" + (currentSprite == null));
 				VertexConsumer consumer = currentSprite.wrap(buffer);
 				this.compile(pose, consumer, light, overlay, color);
 			});

@@ -180,6 +180,7 @@ public class SkinTotemModel extends Model<Object> {
 
 		public void draw(PoseStack matrices, SubmitNodeCollector collector, AtlasSprite mainTexture, int light, int overlay, int color, int outlineColor) {
 			LockableAtlasTexture atlasTexture = SkinTotemAtlasManager.getNullableAtlasTexture();
+			com.darkz.skintotem.utils.DiagLog.log("drawer", "atlas=" + (atlasTexture != null) + " main=" + (mainTexture != null ? mainTexture.getSpriteId() : "null") + " outline=" + outlineColor);
 			if (atlasTexture == null) {
 				SkinTotemClient.LOGGER.error("Game tried to render doll model, but atlas not initialized yet!");
 				return;
