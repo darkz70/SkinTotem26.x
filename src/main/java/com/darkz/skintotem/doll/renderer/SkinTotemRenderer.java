@@ -101,6 +101,7 @@ public class SkinTotemRenderer {
 			context.guiRenderState.addPicturesInPictureState(new com.darkz.skintotem.doll.renderer.special.ItemGuiRenderState(previewStack, x, y, width, height, size, Axis.YP.rotationDegrees(rotation), context.scissorStack.peek()));
 		} else {
 			data.getRenderProperties().setRenderContext(renderContext);
+			data.getRenderProperties().setCursorPosition(context.mouseX(), context.mouseY());
 			context.guiRenderState.addPicturesInPictureState(com.darkz.skintotem.doll.renderer.special.SkinTotemRenderState.getPreview(data, x, y, width, height, size, context.scissorStack.peek()));
 		}
 	}
@@ -212,12 +213,11 @@ public class SkinTotemRenderer {
 		if (ctx != DollRenderContext.D_GUI && ctx != DollRenderContext.D_TOOLTIP) return;
 
 		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-		if (mc.gui == null || mc.gui.screen() == null) return;
+		if (mc.gui == null || mc.gui.screen() == null || !skinTotemData.getRenderProperties().hasCursorPosition()) return;
 
 		com.mojang.blaze3d.platform.Window window = mc.getWindow();
-		double scaleFactor = window.getGuiScale();
-		double mouseX = mc.mouseHandler.xpos() / scaleFactor;
-		double mouseY = mc.mouseHandler.ypos() / scaleFactor;
+		double mouseX = skinTotemData.getRenderProperties().getCursorX();
+		double mouseY = skinTotemData.getRenderProperties().getCursorY();
 		double centerX = window.getGuiScaledWidth() / 2.0;
 		double centerY = window.getGuiScaledHeight() / 2.0;
 

@@ -51,6 +51,12 @@ repositories {
 	maven {
 		name = "Redlance"
 		url = "https://repo.redlance.org/public"
+		// The published Gradle module metadata has loader variants that do not match
+		// Fabric Loom's 26.4 attributes; resolve its Maven/JAR metadata for compileOnly.
+		metadataSources {
+			mavenPom()
+			artifact()
+		}
 	}
 }
 

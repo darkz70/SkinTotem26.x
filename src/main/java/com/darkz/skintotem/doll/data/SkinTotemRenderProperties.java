@@ -26,6 +26,9 @@ public class SkinTotemRenderProperties {
 	private DollRenderContext renderContext;
 	@Nullable
 	private MAnimationRequest animation;
+	private int cursorX;
+	private int cursorY;
+	private boolean hasCursorPosition;
 	@NotNull
 	private String[] disabledParts = new String[0];
 	@NotNull
@@ -114,6 +117,16 @@ public class SkinTotemRenderProperties {
 		this.frameMModel     = null;
 		this.renderContext   = null;
 		this.animation       = null;
+	}
+
+	public void setCursorPosition(int x, int y) {
+		this.cursorX = x;
+		this.cursorY = y;
+		this.hasCursorPosition = true;
+	}
+
+	public boolean hasCursorPosition() {
+		return this.hasCursorPosition;
 	}
 
 	public void clearCachedFrameMModels() {

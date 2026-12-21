@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.function.Supplier;
 import lombok.*;
 import com.darkz.skintotem.config.other.vector.Vec3f;
 import com.darkz.skintotem.utils.easing.EasingInterpolation;
@@ -49,9 +50,9 @@ public class BBAnimation {
 	@AllArgsConstructor
 	public static class BBAnimationBone {
 		public static final Codec<BBAnimationBone> CODEC = create(instance -> instance.group(
-				option("rotation", BBKeyframes::newEmpty, BBKeyframes.CODEC, BBAnimationBone::getRotation),
-				option("position", BBKeyframes::newEmpty, BBKeyframes.CODEC, BBAnimationBone::getPosition),
-				option("scale", BBKeyframes::newEmpty, BBKeyframes.CODEC, BBAnimationBone::getScale)
+				option("rotation", (Supplier<BBKeyframes>) BBKeyframes::newEmpty, BBKeyframes.CODEC, BBAnimationBone::getRotation),
+				option("position", (Supplier<BBKeyframes>) BBKeyframes::newEmpty, BBKeyframes.CODEC, BBAnimationBone::getPosition),
+				option("scale", (Supplier<BBKeyframes>) BBKeyframes::newEmpty, BBKeyframes.CODEC, BBAnimationBone::getScale)
 		).apply(instance, BBAnimationBone::new));
 
 		private BBKeyframes rotation;
@@ -97,7 +98,7 @@ public class BBAnimation {
 	@AllArgsConstructor
 	public static class BBKeyframeEntry {
 		public static final Codec<BBKeyframeEntry> CODEC = create(instance -> instance.group(
-				option("vector", () -> new Vec3f(0F, 0F, 0F), Vec3f.CODEC, BBKeyframeEntry::getVector),
+				option("vector", (Supplier<Vec3f>) () -> new Vec3f(0F, 0F, 0F), Vec3f.CODEC, BBKeyframeEntry::getVector),
 				option("easing", EasingInterpolation.LINEAR_INTERPOLATION, EasingInterpolation.CODEC, BBKeyframeEntry::getEasing)
 		).apply(instance, BBKeyframeEntry::new));
 
