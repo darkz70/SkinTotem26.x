@@ -89,11 +89,14 @@ jobs:
         shell: bash
         run: |
           if [ -f /tmp/build.log ]; then
-            log_tail=$(tail -n 80 /tmp/build.log)
-            log_tail=${log_tail//'%'/'%25'}
-            log_tail=${log_tail//$'\r'/'%0D'}
-            log_tail=${log_tail//$'\n'/'%0A'}
-            echo "::error title=Gradle failure details::$log_tail"
+            details=$(grep -E -A 4 -B 2 'What went wrong:|Could not (find|resolve)|No matching variant|NumberFormatException|error:|BUILD FAILED|Execution failed' /tmp/build.log | tail -n 100 || true)
+            if [ -z "$details" ]; then
+              details=$(tail -n 60 /tmp/build.log)
+            fi
+            details=${details//'%'/'%25'}
+            details=${details//$'\r'/'%0D'}
+            details=${details//$'\n'/'%0A'}
+            echo "::error title=Gradle failure details::$details"
           fi
 
       - name: Save Gradle caches
