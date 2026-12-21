@@ -69,12 +69,7 @@ dependencies {
 		compileOnly("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinSquaredVersion}")
 
 		// MP3 без внешних программ: JLayer встраивается в jar через Jar-in-Jar NeoForge.
-		jarJar(implementation("javazoom:jlayer")) {
-			version {
-				strictly "[${jlayerVersion},)"
-				prefer jlayerVersion
-			}
-		}
+		jarJar(implementation("javazoom:jlayer:${jlayerVersion}"))
 	}
 
 	// Lombok (explicit fallback in case mossyDependencies' automatic wiring doesn't apply)
@@ -96,7 +91,7 @@ dependencies {
 		exclude group: "com.mojang"
 		exclude group: "org.apache.logging.log4j"
 	}
-	compileOnly("com.zigythebird.playeranim:PlayerAnimationLibCommon:${prop("compat.player_anim_lib")}") {
+	compileOnly("com.zigythebird.playeranim:PlayerAnimationLib:${prop("compat.player_anim_lib")}") {
 		exclude group: "io.netty"
 		exclude group: "org.slf4j"
 		exclude group: "it.unimi.dsi"
