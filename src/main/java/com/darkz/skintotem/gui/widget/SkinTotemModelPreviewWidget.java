@@ -34,7 +34,11 @@ public class SkinTotemModelPreviewWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
 		graphics.enableScissor(this.getX(), this.getY(), (this.getX() + this.getWidth()), this.getY() + this.getHeight());
 		if (this.loading) {
 			this.renderLoadingText(graphics);

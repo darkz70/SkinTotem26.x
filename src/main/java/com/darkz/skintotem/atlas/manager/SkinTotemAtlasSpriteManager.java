@@ -138,9 +138,9 @@ public class SkinTotemAtlasSpriteManager {
 	private static void loadFromResource(Identifier id, Consumer<NativeImage> consumer) {
 		Resource resource = Minecraft.getInstance().getResourceManager().getResource(id).orElse(null);
 		if (resource == null) {
-				// byPath is accessible via AW in 26.1
-				AbstractTexture texture = Minecraft.getInstance().getTextureManager().byPath.get(id);
-
+//? if <26.4 {
+			// DynamicTexture pixels were available directly through TextureManager before 26.4.
+			AbstractTexture texture = Minecraft.getInstance().getTextureManager().byPath.get(id);
 			if (!(texture instanceof DynamicTexture backedTexture)) {
 				SkinTotemClient.LOGGER.error("Failed to register mod's texture as a sprite in atlas! Failed to find texture even from TextureManager! Id: \"{}\", Texture Class: \"{}\"", id, texture == null ? "null" : texture.getClass().getSimpleName());
 				return;
@@ -150,10 +150,28 @@ public class SkinTotemAtlasSpriteManager {
 				SkinTotemClient.LOGGER.error("Failed to register mod's texture as a sprite in atlas! Found image in TextureManager, but it's null somehow!? Id: \"{}\"", id);
 				return;
 			}
-
 			NativeImage nativeImage = new NativeImage(image.getWidth(), image.getHeight(), true);
 			nativeImage.copyFrom(image);
 			consumer.accept(nativeImage);
+//?} else {
+			// Minecraft 26.4 no longer exposes CPU pixels from TextureManager handles.
+			// SkinManager texture identifiers contain the original textures.minecraft.net hash,
+			// so fetch the source image instead of trying to read it back from the GPU.
+			if ("minecraft".equals(id.getNamespace()) && id.getPath().startsWith("skins/")) {
+				String hash = id.getPath().substring("skins/".length());
+				CompletableFuture.runAsync(() -> {
+					try {
+						NativeImage image = PlayerSkinUtils.download("https://textures.minecraft.net/texture/" + hash);
+						NativeImage skin = PlayerSkinUtils.remapSkinTexture(image);
+						consumer.accept(skin);
+					} catch (Exception e) {
+						SkinTotemClient.LOGGER.error("Failed to load skin texture {} for the atlas", id, e);
+					}
+				});
+			} else {
+				SkinTotemClient.LOGGER.warn("Texture {} is not a resource and cannot be read back from Minecraft 26.4's GPU texture handle", id);
+			}
+//?}
 			return;
 		}
 		try {

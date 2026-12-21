@@ -59,7 +59,12 @@ public class SkinTotemAtlasManager {
 	private static LockableAtlasTexture set(@NotNull LockableAtlasTexture texture) {
 		TextureAtlas atlas = texture.getAtlas();
 		ATLAS_TEXTURE = texture;
+//? if <26.4 {
 		Minecraft.getInstance().getTextureManager().register(atlas.location(), atlas);
+//?} else {
+		Minecraft.getInstance().getTextureManager().release(atlas.location());
+		Minecraft.getInstance().getTextureManager().registerProvider(atlas.location(), atlas);
+//?}
 		return ATLAS_TEXTURE;
 	}
 

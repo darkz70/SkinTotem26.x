@@ -24,11 +24,25 @@ public abstract class AbstractSearchListWidget<E extends Entry<E>> extends Abstr
 	}
 
 	@Override
-	protected void extractListItems(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	protected void extractListItems(GuiGraphicsExtractor context
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
+//? if >=26.4 {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float delta = context.partialTicks();
+//?}
 		this.startScissor(context);
 		for (E entry : this.getWidgets()) {
 			if (entry.getY() + entry.getHeight() >= this.getY() && entry.getY() <= this.getBottom()) {
-				this.extractItem(context, mouseX, mouseY, delta, entry);
+				this.extractItem(context
+//? if <26.4
+				, mouseX, mouseY, delta
+//?}
+				, entry
+			);
 			}
 		}
 		this.endScissor(context);

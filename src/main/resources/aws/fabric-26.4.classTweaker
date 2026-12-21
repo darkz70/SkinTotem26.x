@@ -7,8 +7,6 @@ accessible method net/minecraft/client/model/geom/ModelPart compile (Lcom/mojang
 accessible field net/minecraft/client/model/geom/ModelPart cubes Ljava/util/List;
 accessible field net/minecraft/client/model/geom/ModelPart children Ljava/util/Map;
 
-# TextureManager
-accessible field net/minecraft/client/renderer/texture/TextureManager byPath Ljava/util/Map;
 
 # SpriteLoader
 accessible method net/minecraft/client/renderer/texture/SpriteLoader stitch (Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;

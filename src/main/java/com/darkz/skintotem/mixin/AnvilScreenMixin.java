@@ -186,7 +186,11 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 			at = @At("TAIL"),
 			method = "extractBackground"
 	)
-	private void updateWidgetPositions(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	private void updateWidgetPositions(GuiGraphicsExtractor graphics
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+		, CallbackInfo ci) {
 		if (!SkinTotemConfig.getInstance().isModEnabled()) {
 			return;
 		}

@@ -1,7 +1,11 @@
 package com.darkz.skintotem.client.command.refresh;
 
 import com.mojang.brigadier.Command;
+//? if <26.4 {
 import com.mojang.brigadier.arguments.StringArgumentType;
+//?} else {
+import net.minecraft.commands.arguments.StringArgument;
+//?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -29,9 +33,17 @@ public class RefreshCommand {
 				.then(LiteralArgumentBuilder.<S>literal("all")
 						.executes(RefreshCommand::reloadAll))
 				.then(LiteralArgumentBuilder.<S>literal("player")
-						.then(RequiredArgumentBuilder.<S, String>argument("nickname", StringArgumentType.word())
+						.then(RequiredArgumentBuilder.<S, String>argument("nickname",
+//? if <26.4 {
+                                StringArgumentType.word()
+//?} else {
+                                StringArgument.word()
+//?}
+                            )
+//? if <26.4 {
 								.suggests((context, builder) ->
 										SharedSuggestionProvider.suggest(SkinTotemManager.getAllLoadedKeys(), builder))
+//?}
 								.executes(RefreshCommand::reloadForPlayer)
 						));
 	}
@@ -64,7 +76,11 @@ public class RefreshCommand {
 	}
 
 	private static <S> int reloadForPlayer(CommandContext<S> context) {
+		//? if <26.4 {
 		String nickname = StringArgumentType.getString(context, "nickname");
+//?} else {
+		String nickname = StringArgument.getString(context, "nickname");
+//?}
 
 		CompletableFuture<Float> future = RELOADING_FUTURES.get(nickname);
 		if (future != null) {

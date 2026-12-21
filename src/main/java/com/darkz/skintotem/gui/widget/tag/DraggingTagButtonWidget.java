@@ -60,7 +60,16 @@ public class DraggingTagButtonWidget extends TagButtonWidget {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractContents(GuiGraphicsExtractor context
+//? if <26.4
+		, int mouseX, int mouseY, float deltaTicks
+//?}
+	) {
+//? if >=26.4 {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float deltaTicks = context.partialTicks();
+//?}
 		this.renderPlease(context, mouseX, mouseY);
 	}
 

@@ -2,7 +2,11 @@ package com.darkz.skintotem.client.command;
 
 import com.darkz.skintotem.SkinTotem;
 import com.darkz.skintotem.loader.SkinTotemLoader;
+//? if <26.4 {
 import com.mojang.brigadier.arguments.StringArgumentType;
+//?} else {
+import net.minecraft.commands.arguments.StringArgument;
+//?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.network.chat.Component;
@@ -61,9 +65,19 @@ public class SkinTotemCommand {
 
     public static <S> LiteralArgumentBuilder<S> getUrlCommand() {
         return LiteralArgumentBuilder.<S>literal("url")
-            .then(RequiredArgumentBuilder.<S, String>argument("url", StringArgumentType.greedyString())
+            .then(RequiredArgumentBuilder.<S, String>argument("url",
+//? if <26.4 {
+                StringArgumentType.greedyString()
+//?} else {
+                StringArgument.greedyString()
+//?}
+            )
                 .executes(ctx -> {
+                    //? if <26.4 {
                     String url = StringArgumentType.getString(ctx, "url");
+//?} else {
+                    String url = StringArgument.getString(ctx, "url");
+//?}
                     CommandFeedback.send(
                         Component.literal(P + "§aCustom skin URL:\n§f" + url)
                     );

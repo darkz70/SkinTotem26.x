@@ -41,11 +41,24 @@ public class CustomModelTagButtonWidget extends TagButtonWidget {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractContents(GuiGraphicsExtractor graphics
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
+//? if >=26.4 {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float delta = graphics.partialTicks();
+//?}
 		if (this.model != null) {
 			this.data.setFrameMModel(this.model);
 		}
-		super.extractContents(graphics, mouseX, mouseY, delta);
+		super.extractContents(graphics
+//? if <26.4
+		, mouseX, mouseY, delta
+//?}
+		);
 		if (!this.tooltipDataActive) {
 			this.tooltipData = null;
 		}

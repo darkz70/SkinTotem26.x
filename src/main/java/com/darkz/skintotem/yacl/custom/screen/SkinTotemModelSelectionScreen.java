@@ -144,8 +144,16 @@ public class SkinTotemModelSelectionScreen extends Screen {
 
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		super.extractBackground(context, mouseX, mouseY, delta);
+	public void extractBackground(GuiGraphicsExtractor context
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
+		super.extractBackground(context
+//? if <26.4
+		, mouseX, mouseY, delta
+//?}
+		);
 
 		for (Dimension<Integer> dimension : this.dimensions) {
 			BackgroundRenderer.drawTransparencyBackground(context, dimension.x(), dimension.y(), dimension.width(), dimension.height(), true);
@@ -153,8 +161,21 @@ public class SkinTotemModelSelectionScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(context, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor context
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
+//? if >=26.4 {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float delta = context.partialTicks();
+//?}
+		super.extractRenderState(context
+//? if <26.4
+		, mouseX, mouseY, delta
+//?}
+		);
 		Font textRenderer = Minecraft.getInstance().font;
 
 		// Title
@@ -198,7 +219,11 @@ public class SkinTotemModelSelectionScreen extends Screen {
 		context.disableScissor();
 
 		// Model Preview
-		this.skinTotemModelPreviewWidget.extractRenderState(context, mouseX, mouseY, delta);
+		this.skinTotemModelPreviewWidget.extractRenderState(context
+//? if <26.4
+		, mouseX, mouseY, delta
+//?}
+		);
 	}
 
 	private void setSelectedModel(Identifier modelId, String pack, String modelName) {

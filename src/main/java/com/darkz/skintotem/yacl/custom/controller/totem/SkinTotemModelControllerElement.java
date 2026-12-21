@@ -36,7 +36,11 @@ public class SkinTotemModelControllerElement extends ControllerWidget<SkinTotemM
 	}
 
 	@Override
-	protected void extractValueText(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractValueText(GuiGraphicsExtractor graphics
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
 		Font textRenderer = Minecraft.getInstance().font;
 		Component valueText = this.getValueText();
 
@@ -45,7 +49,11 @@ public class SkinTotemModelControllerElement extends ControllerWidget<SkinTotemM
 			DrawUtils.drawText(graphics, valueText, this.getDimension().x() + this.getXPadding(), this.getDimension().y(), this.getDimension().width() - this.getXPadding(), this.getDimension().height());
 			return;
 		}
-		super.extractValueText(graphics, mouseX, mouseY, delta);
+		super.extractValueText(graphics
+//? if <26.4
+		, mouseX, mouseY, delta
+//?}
+		);
 	}
 
 	@Override

@@ -40,7 +40,15 @@ public class InfoWidget implements Renderable {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor context
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+	) {
+//? if >=26.4 {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+//?}
 		if (!this.isVisible()) {
 			return;
 		}

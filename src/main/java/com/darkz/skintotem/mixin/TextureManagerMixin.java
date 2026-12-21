@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(TextureManager.class)
 public class TextureManagerMixin {
 
+//? if <26.4 {
 	@WrapOperation(
 			at = @At(
 					value = "INVOKE",
@@ -29,5 +30,6 @@ public class TextureManagerMixin {
 		}
 		original.call(instance, s, objects);
 	}
+//?}
 
 }

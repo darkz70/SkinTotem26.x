@@ -19,7 +19,16 @@ public abstract class ScreenMixin extends AbstractContainerEventHandler implemen
 	private TooltipRequest tooltipRequest;
 
 	@Inject(at = @At("TAIL"), method = "extractRenderStateWithTooltipAndSubtitles")
-	private void renderWithTooltip(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	private void renderWithTooltip(GuiGraphicsExtractor context
+//? if <26.4
+		, int mouseX, int mouseY, float delta
+//?}
+		, CallbackInfo ci) {
+//? if >=26.4 {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float delta = context.partialTicks();
+//?}
 		if (this.tooltipRequest != null) {
 			context.nextStratum();
 			this.tooltipRequest.renderRenderState(context, mouseX, mouseY, delta);

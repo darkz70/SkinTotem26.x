@@ -118,6 +118,14 @@ stonecutter {
 	replacements.string(current.parsed >= "26.1") {
 		replace("atlas.location()", "atlas.location()")
 	}
+	replacements.string(current.parsed >= "26.4") {
+		// 26.4 moved GUI pipelines into GuiPipeline; keep world RenderPipeline APIs untouched.
+		replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+		replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.gui.GuiPipeline")
+		replace("Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;", "Lnet/minecraft/client/gui/GuiPipeline;")
+		replace("com.mojang.renderpearl.api.pipeline.RenderPipeline", "net.minecraft.client.gui.GuiPipeline")
+		replace("RenderPipeline", "GuiPipeline")
+	}
 }
 
 String prop(String key) {
