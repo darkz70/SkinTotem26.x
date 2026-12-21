@@ -28,7 +28,8 @@
 	    "ItemStackRenderStateMixin",
 	    "MinecraftMixin",
 	    "ScreenEffectRendererMixin",
-	    "accessor.CubeDeformationAccessor"
+	    "accessor.CubeDeformationAccessor",
+	    "accessor.AbstractContainerScreenAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

@@ -13,6 +13,7 @@ import com.darkz.skintotem.gui.widget.tag.TagMenuWidget.Renamer;
 import com.darkz.skintotem.tag.Tag;
 import com.darkz.skintotem.utils.DrawUtils;
 import com.darkz.skintotem.utils.mixin.STAnvilScreen;
+import com.darkz.skintotem.mixin.accessor.AbstractContainerScreenAccessor;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.*;
@@ -32,9 +33,6 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 
 	@Shadow
 	private EditBox name;
-	@Mutable
-    @Shadow
-    protected int imageWidth;
 	@Unique
 	@Nullable
 	private DraggingTagButtonWidget tagButtonWidget = null;
@@ -116,9 +114,9 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 		//
 
 		if (this.tagMenuWidget.isVisible()) {
-			this.imageWidth = 176 + this.tagMenuWidget.getWidth() + 5 + this.infoWidget.getWidth();
+			((AbstractContainerScreenAccessor) (Object) this).mySkinTotem$setImageWidth(176 + this.tagMenuWidget.getWidth() + 5 + this.infoWidget.getWidth());
 		} else {
-			this.imageWidth = 176;
+			((AbstractContainerScreenAccessor) (Object) this).mySkinTotem$setImageWidth(176);
 		}
 
 		//
