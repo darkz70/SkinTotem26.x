@@ -84,6 +84,18 @@ jobs:
           ORG_GRADLE_PROJECT_gpr.user: ${{ github.actor }}
           ORG_GRADLE_PROJECT_gpr.key: ${{ secrets.GPR_KEY }}
 
+      - name: Report Gradle failure details
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f /tmp/build.log ]; then
+            log_tail=$(tail -n 80 /tmp/build.log)
+            log_tail=${log_tail//'%'/'%25'}
+            log_tail=${log_tail//$'\r'/'%0D'}
+            log_tail=${log_tail//$'\n'/'%0A'}
+            echo "::error title=Gradle failure details::$log_tail"
+          fi
+
       - name: Save Gradle caches
         if: success()
         uses: actions/cache/save@v4
