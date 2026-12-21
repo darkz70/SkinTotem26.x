@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.resources.Identifier;
@@ -32,7 +33,7 @@ public class InfoWidget extends AbstractWidget {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context
+	protected void extractWidgetRenderState(GuiGraphicsExtractor context
 //? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
@@ -76,5 +77,9 @@ public class InfoWidget extends AbstractWidget {
 	public void setPosition(int x, int y) {
 		this.setX(x);
 		this.setY(y);
+	}
+
+	@Override
+	protected void updateWidgetNarration(NarrationElementOutput builder) {
 	}
 }
