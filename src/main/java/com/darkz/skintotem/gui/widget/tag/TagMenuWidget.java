@@ -226,7 +226,7 @@ public class TagMenuWidget extends AbstractVersionedEntryListWidget<TagRow> {
 
 		@Override
 		public void extractContent(GuiGraphicsExtractor context
-//? if <26.4
+//? if <26.4 {
 			, int mouseX, int mouseY, boolean hovered, float tickDelta
 //?} else {
 			, boolean hovered
@@ -240,7 +240,7 @@ public class TagMenuWidget extends AbstractVersionedEntryListWidget<TagRow> {
 			for (TagButtonWidget widget : this.buttons) {
 				widget.setCanBeHovered(hovered);
 				widget.extractRenderState(context
-//? if <26.4
+//? if <26.4 {
 				, mouseX, mouseY, tickDelta
 //?}
 				);
@@ -261,7 +261,7 @@ public class TagMenuWidget extends AbstractVersionedEntryListWidget<TagRow> {
 
 		@Override
 		public void extractContent(GuiGraphicsExtractor context
-//? if <26.4
+//? if <26.4 {
 			, int mouseX, int mouseY, boolean hovered, float tickDelta
 //?} else {
 			, boolean hovered

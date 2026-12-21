@@ -42,7 +42,7 @@ public class CustomModelTagButtonWidget extends TagButtonWidget {
 
 	@Override
 	public void extractContents(GuiGraphicsExtractor graphics
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 	) {
@@ -55,7 +55,7 @@ public class CustomModelTagButtonWidget extends TagButtonWidget {
 			this.data.setFrameMModel(this.model);
 		}
 		super.extractContents(graphics
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, delta
 //?}
 		);

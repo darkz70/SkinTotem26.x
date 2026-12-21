@@ -32,7 +32,7 @@ public class ButtonListEntryWidget extends Entry<ButtonListEntryWidget> {
 
 	@Override
 	public void extractContent(GuiGraphicsExtractor context
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, boolean hovered, float deltaTicks
 //?} else {
 		, boolean hovered
@@ -44,7 +44,7 @@ public class ButtonListEntryWidget extends Entry<ButtonListEntryWidget> {
 		float deltaTicks = context.partialTicks();
 //?}
 		this.widget.extractRenderState(context
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, deltaTicks
 //?}
 		);

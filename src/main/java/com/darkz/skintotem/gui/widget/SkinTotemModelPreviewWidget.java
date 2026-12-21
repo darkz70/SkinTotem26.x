@@ -35,7 +35,7 @@ public class SkinTotemModelPreviewWidget extends AbstractWidget {
 
 	@Override
 	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 	) {

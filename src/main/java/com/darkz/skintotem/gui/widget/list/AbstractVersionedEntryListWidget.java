@@ -16,7 +16,7 @@ public abstract class AbstractVersionedEntryListWidget<E extends Entry<E>> exten
 
 	@Override
 	protected void extractScrollbar(GuiGraphicsExtractor graphics
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY
 //?}
 	) {
@@ -33,13 +33,13 @@ public abstract class AbstractVersionedEntryListWidget<E extends Entry<E>> exten
 
 	@Override
 	protected void extractListItems(GuiGraphicsExtractor context
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 	) {
 		this.startScissor(context);
 		super.extractListItems(context
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, delta
 //?}
 		);

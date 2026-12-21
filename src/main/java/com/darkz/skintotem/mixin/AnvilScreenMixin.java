@@ -187,7 +187,7 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 			method = "extractBackground"
 	)
 	private void updateWidgetPositions(GuiGraphicsExtractor graphics
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 		, CallbackInfo ci) {

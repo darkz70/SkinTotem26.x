@@ -20,7 +20,7 @@ public abstract class ScreenMixin extends AbstractContainerEventHandler implemen
 
 	@Inject(at = @At("TAIL"), method = "extractRenderStateWithTooltipAndSubtitles")
 	private void renderWithTooltip(GuiGraphicsExtractor context
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 		, CallbackInfo ci) {

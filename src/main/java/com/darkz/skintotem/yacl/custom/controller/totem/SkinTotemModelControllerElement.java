@@ -37,7 +37,7 @@ public class SkinTotemModelControllerElement extends ControllerWidget<SkinTotemM
 
 	@Override
 	protected void extractValueText(GuiGraphicsExtractor graphics
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 	) {
@@ -50,7 +50,7 @@ public class SkinTotemModelControllerElement extends ControllerWidget<SkinTotemM
 			return;
 		}
 		super.extractValueText(graphics
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, delta
 //?}
 		);

@@ -78,7 +78,7 @@ public class WelcomeScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics
-//? if <26.4
+//? if <26.4 {
 		, int mouseX, int mouseY, float delta
 //?}
 	) {
@@ -88,7 +88,7 @@ public class WelcomeScreen extends Screen {
 		float delta = graphics.partialTicks();
 //?}
 		super.extractRenderState(graphics
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, delta
 //?}
 		);
@@ -99,7 +99,7 @@ public class WelcomeScreen extends Screen {
 		boolean firstOver = this.firstDollArea.over(mouseX, mouseY);
 		BackgroundRenderer.drawTransparencyWidgetBackground(graphics, this.firstDollArea.getX(), this.firstDollArea.getY(), this.firstDollArea.getWidth(), this.firstDollArea.getHeight(), true, firstOver);
 		this.firstDollPreviewWidget.extractRenderState(graphics
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, delta
 //?}
 		);
@@ -109,7 +109,7 @@ public class WelcomeScreen extends Screen {
 		boolean secondOver = this.secondDollArea.over(mouseX, mouseY);
 		BackgroundRenderer.drawTransparencyWidgetBackground(graphics, this.secondDollArea.getX(), this.secondDollArea.getY(), this.secondDollArea.getWidth(), this.secondDollArea.getHeight(), true, secondOver);
 		this.secondDollPreviewWidget.extractRenderState(graphics
-//? if <26.4
+//? if <26.4 {
 		, mouseX, mouseY, delta
 //?}
 		);
