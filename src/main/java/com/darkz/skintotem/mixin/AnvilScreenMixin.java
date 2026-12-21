@@ -80,20 +80,20 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 				AnvilScreenMixin.this.name.setValue(name);
 			}
 		});
-		this.tagMenuWidget.visible = this.currentVisibleState;
-		if (this.tagMenuWidget.visible) {
+		this.tagMenuWidget.setVisible(this.currentVisibleState);
+		if (this.tagMenuWidget.isVisible()) {
 			this.tagMenuWidget.updateButtons(stackTwo.isEmpty() ? stackOne : stackTwo);
 		}
 
 		//
 
 		this.infoWidget         = new SmallInfoWidget(0, 0);
-		this.infoWidget.visible = this.tagMenuWidget.visible;
+		this.infoWidget.setVisible(this.tagMenuWidget.isVisible());
 
 		//
 
 		this.tipsWidget         = new TipsWidget(0, 0);
-		this.tipsWidget.visible = this.tagMenuWidget.visible;
+		this.tipsWidget.setVisible(this.tagMenuWidget.isVisible());
 
 		//
 
@@ -110,12 +110,12 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 					this.currentVisibleState = b.isPressed();
 					this.resize(this.width, this.height);
 				});
-		this.tagButtonWidget.visible = bl;
-		this.tagButtonWidget.setPressed(this.tagMenuWidget.visible);
+		this.tagButtonWidget.setVisible(bl);
+		this.tagButtonWidget.setPressed(this.tagMenuWidget.isVisible());
 
 		//
 
-		if (this.tagMenuWidget.visible) {
+		if (this.tagMenuWidget.isVisible()) {
 			this.imageWidth = 176 + this.tagMenuWidget.getWidth() + 5 + this.infoWidget.getWidth();
 		} else {
 			this.imageWidth = 176;
@@ -195,7 +195,7 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 			return;
 		}
 		this.updateWidgets();
-		if (this.tagMenuWidget != null && this.tagMenuWidget.visible) {
+		if (this.tagMenuWidget != null && this.tagMenuWidget.isVisible()) {
 			int x = this.leftPos + 176 + 1;
 			int y = this.topPos;
 			DrawUtils.drawTexture(graphics, TagMenuWidget.BACKGROUND, x, y, 0, 0, 50, 166, 50, 166);
@@ -222,8 +222,8 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 			return;
 		}
 		if (slotId == 0) {
-			this.tagButtonWidget.visible = SkinTotemClient.canProcess(stack);
-			if (!this.tagButtonWidget.visible && this.tagMenuWidget.visible) {
+			this.tagButtonWidget.setVisible(SkinTotemClient.canProcess(stack));
+			if (!this.tagButtonWidget.isVisible() && this.tagMenuWidget.isVisible()) {
 				this.tagButtonWidget.setPressed(false, true);
 			}
 		}

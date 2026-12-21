@@ -223,8 +223,8 @@ public class SkinTotemRenderer {
 
 		float maxYaw   = 30.0F;
 		float maxPitch = 20.0F;
-		float yaw   = (float) net.minecraft.util.Mth.clamp((mouseX - centerX) / centerX * maxYaw,   -maxYaw,   maxYaw);
-		float pitch = (float) net.minecraft.util.Mth.clamp((mouseY - centerY) / centerY * maxPitch, -maxPitch, maxPitch);
+		float yaw   = (float) net.minecraft.util.Mth.clamp((float) ((mouseX - centerX) / centerX * maxYaw), -maxYaw, maxYaw);
+		float pitch = (float) net.minecraft.util.Mth.clamp((float) ((mouseY - centerY) / centerY * maxPitch), -maxPitch, maxPitch);
 
 		for (com.darkz.skintotem.model.base.MModel headModel : model.getHead().getModels()) {
 			net.minecraft.client.model.geom.ModelPart mp = headModel.getModelPart();

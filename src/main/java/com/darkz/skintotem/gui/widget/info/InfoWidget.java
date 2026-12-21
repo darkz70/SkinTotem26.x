@@ -6,7 +6,8 @@ import com.darkz.skintotem.utils.DrawUtils;
 import com.darkz.skintotem.utils.tooltip.IRequestableTooltipScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
-import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.resources.Identifier;
@@ -15,15 +16,9 @@ import org.jetbrains.annotations.Nullable;
 
 @Setter
 @Getter
-public class InfoWidget implements Renderable {
+public class InfoWidget extends AbstractWidget {
 
-	public boolean visible = true;
-	private int x;
-	private int y;
-	private int width;
-	private int height;
-
-	private boolean hovered;
+	private boolean tooltipHovered;
 
 	private Identifier texture;
 
@@ -31,10 +26,7 @@ public class InfoWidget implements Renderable {
 	private TooltipComponent tooltipData;
 
 	public InfoWidget(int x, int y, int width, int height, @Nullable TooltipComponent tooltipData, Identifier texture) {
-		this.x           = x;
-		this.y           = y;
-		this.width       = width;
-		this.height      = height;
+		super(x, y, width, height, Component.empty());
 		this.texture     = texture;
 		this.tooltipData = tooltipData;
 	}
@@ -53,7 +45,7 @@ public class InfoWidget implements Renderable {
 			return;
 		}
 
-		this.hovered = context.containsPointInScissor(mouseX, mouseY) && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+		this.tooltipHovered = context.containsPointInScissor(mouseX, mouseY) && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.getWidth() && mouseY < this.getY() + this.getHeight();
 
 		DrawUtils.drawTexture(context, this.texture, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
 
@@ -67,7 +59,7 @@ public class InfoWidget implements Renderable {
 			return;
 		}
 
-		if (!this.isHovered()) {
+		if (!this.tooltipHovered) {
 			return;
 		}
 

@@ -18,7 +18,7 @@ public class AnimatedDollConfig {
 	public static final String ANIMATIONS_FOLDER = "dolls/animations/";
 	public static final Codec<AnimatedDollConfig> CODEC = create(instance -> instance.group(
 			option("standard_animation", "", STRING, AnimatedDollConfig::getStandardAnimation),
-			option("definition", () -> new DefinitionCollection(new HashMap<>()), DefinitionCollection.CODEC, AnimatedDollConfig::getDefinition)
+			option("definition", (java.util.function.Supplier<DefinitionCollection>) () -> new DefinitionCollection(new HashMap<>()), DefinitionCollection.CODEC, AnimatedDollConfig::getDefinition)
 	).apply(instance, AnimatedDollConfig::new));
 
 	private String standardAnimation;
