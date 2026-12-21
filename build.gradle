@@ -47,15 +47,22 @@ repositories {
 		name = "KosmX"
 		url = "https://maven.kosmx.dev/"
 	}
-	// Player Animation Library (транзитивная зависимость Emotecraft)
-	maven {
-		name = "Redlance"
-		url = "https://repo.redlance.org/public"
-		// The published Gradle module metadata has loader variants that do not match
-		// Fabric Loom's 26.4 attributes; resolve its Maven/JAR metadata for compileOnly.
-		metadataSources {
-			mavenPom()
-			artifact()
+	// Player Animation Library publishes loader-specific variants that Loom cannot select here.
+	// Resolve this group exclusively through Redlance and ignore its Gradle-module redirect.
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "RedlancePlayerAnimation"
+				url = "https://repo.redlance.org/public"
+				metadataSources {
+					mavenPom()
+					artifact()
+					ignoreGradleMetadataRedirection()
+				}
+			}
+		}
+		filter {
+			includeGroup("com.zigythebird.playeranim")
 		}
 	}
 }

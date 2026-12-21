@@ -27,6 +27,6 @@ public abstract class EditBoxMixin extends AbstractWidget implements Renderable 
 			original.call(instance, renderPipeline, identifier, x, y, width, height);
 			return;
 		}
-		BackgroundRenderer.drawTransparencyWidgetBackground(instance, x, y, width, height, this.isEditable() && this.active, this.isHoveredOrFocused());
+		BackgroundRenderer.drawTransparencyWidgetBackground(instance, x, y, width, height, this.isEditable() && this.active, this.isHovered() || this.isFocused());
 	}
 }
