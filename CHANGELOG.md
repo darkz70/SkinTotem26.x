@@ -4,17 +4,17 @@
 
 ### English
 
-- Added Fabric and NeoForge build targets for Minecraft **26.4** while retaining 26.3.
-- Ported the client command arguments to Minecraft's serializable 26.4 string argument types, and updated GUI extraction callbacks and GUI pipeline names for 26.4 while preserving the 26.3 code path.
-- Adapted Blockbench model loading for 26.4: embedded PNG textures that are not resources are decoded from retained CPU data through reload-safe image suppliers, avoiding removed texture-manager pixel access. Updated 26.4 atlas construction/registration to match the new `TextureAtlas` and `TextureManager` ownership APIs while retaining the 26.3 path.
+- Set Fabric and NeoForge build targets to Minecraft **26.4** only.
+- Ported client command arguments to Minecraft's serializable 26.4 string argument types and updated GUI extraction callbacks and GUI pipeline names for 26.4.
+- Adapted Blockbench model loading for 26.4: embedded PNG textures that are not resources are decoded from retained CPU data through reload-safe image suppliers, avoiding removed texture-manager pixel access. Updated atlas construction and registration to match the new `TextureAtlas` and `TextureManager` ownership APIs.
 - Updated the 26.4 build toolchain and libraries: Fabric Loader 0.20.1, Fabric API 0.169.4, NeoForge 26.4.0.16-beta, YACL 3.9.12, Mod Menu 22.0.0-rc.1, Sodium 0.9.4, and the 26.4-compatible Emotecraft/Player Animation Library APIs.
 - Updated the active development target and documentation for Java 25 / Minecraft 26.4.
 
 ### Русский
 
-- Добавлены сборки Fabric и NeoForge для Minecraft **26.4**; поддержка 26.3 сохранена.
-- Клиентские аргументы команд переведены на сериализуемые строковые типы 26.4; обновлены GUI callbacks и pipeline для новой версии, путь для 26.3 сохранён.
-- Загрузка моделей Blockbench адаптирована для 26.4: встроенные PNG-текстуры, отсутствующие среди ресурсов, декодируются из сохранённых CPU-данных через повторно используемые при перезагрузке поставщики изображений; удалённый доступ к пикселям через менеджер текстур не используется. Создание и регистрация атласа 26.4 приведены к новым API `TextureAtlas` и `TextureManager`, путь 26.3 сохранён.
+- Для Fabric и NeoForge оставлена только целевая версия Minecraft **26.4**.
+- Клиентские аргументы команд переведены на сериализуемые строковые типы 26.4; обновлены GUI callbacks и pipeline.
+- Загрузка моделей Blockbench адаптирована для 26.4: встроенные PNG-текстуры, отсутствующие среди ресурсов, декодируются из сохранённых CPU-данных через повторно используемые при перезагрузке поставщики изображений; удалённый доступ к пикселям через менеджер текстур не используется. Создание и регистрация атласа приведены к новым API `TextureAtlas` и `TextureManager`.
 - Обновлены инструменты и библиотеки для 26.4: Fabric Loader 0.20.1, Fabric API 0.169.4, NeoForge 26.4.0.16-beta, YACL 3.9.12, Mod Menu 22.0.0-rc.1, Sodium 0.9.4 и совместимые с 26.4 API Emotecraft/Player Animation Library.
 - Обновлены активная версия для разработки и документация для Java 25 / Minecraft 26.4.
 

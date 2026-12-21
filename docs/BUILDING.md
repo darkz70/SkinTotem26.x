@@ -34,7 +34,7 @@ uses. Without the scripts:
 ```
 libs/SkinTotem-2.2.1+<mc>+<loader>.jar
 versions/<loader>-<mc>/build/libs/SkinTotem-2.2.1+<mc>+<loader>.jar   (same file)
-# <mc> is 26.3 or 26.4
+# <mc> is 26.4
 ```
 
 Only these files go into `mods/`. Everything else produced by the build — `minecraft-patched-*.jar`,
@@ -106,7 +106,7 @@ Fletching Table plugins and goes down from time to time. Just rerun the build; t
 ```
 libs/SkinTotem-2.2.1+<mc>+<loader>.jar
 versions/<loader>-<mc>/build/libs/SkinTotem-2.2.1+<mc>+<loader>.jar   (тот же файл)
-# <mc> — 26.3 или 26.4
+# <mc> — 26.4
 ```
 
 В папку `mods/` кладут **только** эти файлы. Всё остальное, что появляется при сборке —

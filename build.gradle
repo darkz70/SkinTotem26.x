@@ -2,7 +2,7 @@ plugins {
 	id "net.lopymine.mossy-plugin-core" version "$mossy_plugin_version"
 }
 
-// Имя подпроекта всегда вида "<loader>-<minecraft>", например "fabric-26.3" или "neoforge-26.3".
+// Имя подпроекта всегда вида "<loader>-<minecraft>", например "fabric-26.4" или "neoforge-26.4".
 def projectName = stonecutter.current.project
 def loaderName = projectName.substring(0, projectName.lastIndexOf("-"))
 def isFabric = loaderName == "fabric"
