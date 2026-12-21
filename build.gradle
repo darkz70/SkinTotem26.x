@@ -47,22 +47,15 @@ repositories {
 		name = "KosmX"
 		url = "https://maven.kosmx.dev/"
 	}
-	// Player Animation Library publishes loader-specific variants that Loom cannot select here.
-	// Resolve this group exclusively through Redlance and ignore its Gradle-module redirect.
-	exclusiveContent {
-		forRepository {
-			maven {
-				name = "RedlancePlayerAnimation"
-				url = "https://repo.redlance.org/public"
-				metadataSources {
-					mavenPom()
-					artifact()
-					ignoreGradleMetadataRedirection()
-				}
-			}
-		}
-		filter {
-			includeGroup("com.zigythebird.playeranim")
+	// Player Animation Library and its Redlance-hosted transitive dependencies.
+	// Ignore published Gradle module metadata whose loader variants advertise incompatible MC attributes.
+	maven {
+		name = "Redlance"
+		url = "https://repo.redlance.org/public"
+		metadataSources {
+			mavenPom()
+			artifact()
+			ignoreGradleMetadataRedirection()
 		}
 	}
 }
