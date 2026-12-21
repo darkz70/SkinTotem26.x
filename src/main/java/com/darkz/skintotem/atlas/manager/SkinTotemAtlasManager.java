@@ -66,7 +66,6 @@ public class SkinTotemAtlasManager {
 //? if <26.4 {
 		Minecraft.getInstance().getTextureManager().register(atlas.location(), atlas);
 //?} else {
-		// TextureAtlas.upload registers its GPU resources through TextureManager itself in 26.4.
 //?}
 		return ATLAS_TEXTURE;
 	}
