@@ -1,6 +1,8 @@
 package com.darkz.skintotem.mixin;
 
 import com.darkz.skintotem.utils.tooltip.*;
+import com.darkz.skintotem.gui.widget.tag.TagMenuWidget;
+import com.darkz.skintotem.utils.mixin.STAnvilScreen;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -8,6 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Screen.class)
 public abstract class ScreenMixin extends AbstractContainerEventHandler implements Renderable, IRequestableTooltipScreen {
@@ -33,6 +36,17 @@ public abstract class ScreenMixin extends AbstractContainerEventHandler implemen
 			context.nextStratum();
 			this.tooltipRequest.renderRenderState(context, mouseX, mouseY, delta);
 			this.tooltipRequest = null;
+		}
+	}
+
+	@Inject(at = @At("HEAD"), method = "mouseScrolled", cancellable = true, require = 0)
+	private void onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
+		if (!((Object) this instanceof STAnvilScreen anvilScreen)) {
+			return;
+		}
+		TagMenuWidget tagMenuWidget = anvilScreen.mySkinTotem$getTagMenuWidget();
+		if (tagMenuWidget != null && tagMenuWidget.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
+			cir.setReturnValue(true);
 		}
 	}
 

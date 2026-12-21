@@ -34,17 +34,6 @@ public class AbstractContainerScreenMixin {
 		}
 	}
 
-	@Inject(at = @At("HEAD"), method = "mouseScrolled", cancellable = true)
-	private void onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
-		TagMenuWidget tagMenuWidget = this.getTagMenuWidget();
-		if (tagMenuWidget == null) {
-			return;
-		}
-		if (tagMenuWidget.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
-			cir.setReturnValue(true);
-		}
-	}
-
 	@Unique
 	private @Nullable TagMenuWidget getTagMenuWidget() {
 		if (!(this instanceof STAnvilScreen anvilScreen)) {
