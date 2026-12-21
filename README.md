@@ -6,7 +6,7 @@
 
 Replaces the Totem of Undying with a 3D doll using your Minecraft skin
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1--26.4-green?style=for-the-badge)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.4-green?style=for-the-badge)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-blue?style=for-the-badge)](https://fabricmc.net)
 [![NeoForge](https://img.shields.io/badge/Loader-NeoForge-orange?style=for-the-badge)](https://neoforged.net)
 ![Version](https://img.shields.io/badge/Version-2.2.1-orange?style=for-the-badge)
@@ -45,6 +45,7 @@ See [CHANGELOG.md](CHANGELOG.md) — it always describes the latest update, in E
 | ⚙️ Configurable | Fully configurable through ModMenu + YACL |
 | 🔧 NBT Customization | Customize individual totems via an anvil |
 | 🎬 Activation Animation | Smooth and immersive totem activation animation |
+| 🎞️ Blockbench Doll Animations | Resource-pack Blockbench keyframes with per-render-context animation mappings ([guide](docs/ANIMATIONS.md)) |
 | 🔊 Custom Sounds | Own sounds for totem activation, summoning the doll, and skin loading |
 | 🕺 Emotecraft Support | The doll mirrors the emote you are playing, and can trigger an emote when the totem saves you |
 | 📂 Sound Pack Folder | Drop `.ogg`, `.mp3` or `.wav` files into `config/skintotem/sounds` — no extra software needed |
@@ -56,7 +57,7 @@ See [CHANGELOG.md](CHANGELOG.md) — it always describes the latest update, in E
 
 ### Fabric
 
-1. Install [Fabric Loader](https://fabricmc.net) for Minecraft 1.20.1 — 26.4
+1. Install [Fabric Loader](https://fabricmc.net) for Minecraft 26.4
 2. Install [Fabric API](https://modrinth.com/mod/fabric-api)
 3. Download `skintotem-2.2.1+<mc>-fabric.jar` and place it in your `mods/` folder
 4. **Optional:** Install [ModMenu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.com/mod/yacl) for an in-game configuration GUI

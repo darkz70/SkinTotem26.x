@@ -4,6 +4,7 @@ import com.darkz.skintotem.SkinTotem;
 import com.darkz.skintotem.config.SkinTotemConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import java.util.HashMap;
@@ -86,7 +87,7 @@ public final class SkinTotemSounds {
 		if (!isEnabled()) {
 			return;
 		}
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * masterVolume()));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), pitch, volume * masterVolume()));
 	}
 
 	/**

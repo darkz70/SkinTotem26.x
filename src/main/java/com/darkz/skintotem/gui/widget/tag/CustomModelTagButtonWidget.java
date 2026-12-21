@@ -13,7 +13,6 @@ import com.darkz.skintotem.utils.ScreenUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 @Setter
@@ -93,10 +92,10 @@ public class CustomModelTagButtonWidget extends TagButtonWidget {
 		int amount = ((int) verticalAmount) > 0 ? 1 : -1;
 		SkinTotemConfig config = SkinTotemConfig.getInstance();
 		if (ScreenUtils.hasShiftDown()) {
-			config.setBetterTagMenuTooltipSize(Mth.clamp(config.getBetterTagMenuTooltipSize() + (amount * 2), 60, 500));
+			config.setBetterTagMenuTooltipSize(Math.clamp(config.getBetterTagMenuTooltipSize() + (amount * 2), 60, 500));
 			return true;
 		} else if (ScreenUtils.hasControlDown()) {
-			config.setTagMenuTooltipModelScale(Mth.clamp(config.getTagMenuTooltipModelScale() + (amount / 12F), 0.1F, 10F));
+			config.setTagMenuTooltipModelScale(Math.clamp(config.getTagMenuTooltipModelScale() + (amount / 12F), 0.1F, 10F));
 			return true;
 		}
 		return false;

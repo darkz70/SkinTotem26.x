@@ -3,6 +3,7 @@ package com.darkz.skintotem.client.event;
 import java.util.List;
 import com.darkz.skintotem.SkinTotem;
 import com.darkz.skintotem.atlas.manager.*;
+import com.darkz.skintotem.doll.animation.TotemDollAnimationTickManager;
 import com.darkz.skintotem.doll.data.*;
 import com.darkz.skintotem.gui.tooltip.combined.*;
 import com.darkz.skintotem.gui.tooltip.info.*;
@@ -50,6 +51,7 @@ public class SkinTotemEvents {
 	}
 
 	private static void onClientStopping() {
+		TotemDollAnimationTickManager.getInstance().clear();
 		SkinTotemTaskExecutor.stop();
 		SkinTotemAtlasManager.close();
 		SkinTotemAtlasSpriteManager.close();

@@ -24,6 +24,8 @@ public class SkinTotemRenderProperties {
 	private String nickname;
 	@Nullable
 	private DollRenderContext renderContext;
+	@Nullable
+	private MAnimationRequest animation;
 	@NotNull
 	private String[] disabledParts = new String[0];
 	@NotNull
@@ -111,6 +113,7 @@ public class SkinTotemRenderProperties {
 		this.slim            = sprites.getArmsType().isSlim();
 		this.frameMModel     = null;
 		this.renderContext   = null;
+		this.animation       = null;
 	}
 
 	public void clearCachedFrameMModels() {
@@ -146,6 +149,7 @@ public class SkinTotemRenderProperties {
 		this.setFrameMModel(properties.getFrameMModel());
 		this.setStandardSprites(properties.getStandardSprites());
 		this.setFrameSprites(properties.getFrameSprites());
+		this.setAnimation(properties.getAnimation());
 		return this;
 	}
 

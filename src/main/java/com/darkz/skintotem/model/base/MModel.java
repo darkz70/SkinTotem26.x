@@ -10,6 +10,7 @@ import com.darkz.skintotem.atlas.AtlasSprite;
 import com.darkz.skintotem.extension.*;
 import com.darkz.skintotem.model.bb.*;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
@@ -29,7 +30,9 @@ public class MModel {
 	private final Map<String, MModel> mChildren;
 	private final List<MModel> mChildrenModels;
 	private final List<MCuboid> mCuboids;
+	private final Map<String, Optional<MAnimation>> bakedAnimations = new java.util.concurrent.ConcurrentHashMap<>();
 	private final ModelState state;
+	private PartPose animationBasePose = PartPose.ZERO;
 	private final String name;
 	@Setter(AccessLevel.PRIVATE)
 	private ItemTransforms transformation = ItemTransforms.NO_TRANSFORMS;
@@ -76,8 +79,41 @@ public class MModel {
 		this.modelPart.loadPose(pose);
 	}
 
-	public void setInitialPose(net.minecraft.client.model.geom.PartPose pose) {
+	public void setInitialPose(PartPose pose) {
+		this.animationBasePose = pose;
 		this.modelPart.setInitialPose(pose);
+	}
+
+	public PartPose getAnimationBasePose() {
+		return this.animationBasePose;
+	}
+
+	@Nullable
+	public MAnimation applyAnimation(@Nullable MAnimationRequest request) {
+		if (request == null) {
+			return null;
+		}
+		MAnimation animation = this.bakedAnimations.computeIfAbsent(request.bakeKey(), key ->
+				Optional.ofNullable(MAnimation.bake(request.entry(), this))
+		).orElse(null);
+		if (animation != null) {
+			animation.apply(request.ticks());
+		}
+		return animation;
+	}
+
+	@Nullable
+	public MModel findModelByName(String name) {
+		if (this.name.equals(name)) {
+			return this;
+		}
+		for (MModel child : this.mChildrenModels) {
+			MModel found = child.findModelByName(name);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
 	}
 
 	public MModel initAfterBuild(BBModel model) {
@@ -133,6 +169,9 @@ public class MModel {
 
 		matrices.pushPose();
 		this.translateAndRotate(matrices);
+		if (this.xScale != 1.0F || this.yScale != 1.0F || this.zScale != 1.0F) {
+			matrices.scale(this.xScale, this.yScale, this.zScale);
+		}
 		if (!this.skipDraw && !this.mCuboids.isEmpty()) {
 			TextureAtlasSprite currentSprite = atlas.getSprite(currentSpriteId.getSpriteId());
 			collector.submitCustomGeometry(matrices, atlasRenderLayer, (pose, buffer) -> {

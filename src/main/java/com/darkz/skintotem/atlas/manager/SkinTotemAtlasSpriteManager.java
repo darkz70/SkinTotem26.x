@@ -3,6 +3,7 @@ package com.darkz.skintotem.atlas.manager;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.*;

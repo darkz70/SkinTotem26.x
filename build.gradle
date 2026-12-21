@@ -96,7 +96,10 @@ dependencies {
 		exclude group: "com.mojang"
 		exclude group: "org.apache.logging.log4j"
 	}
-	compileOnly("com.zigythebird.playeranim:PlayerAnimationLib:${prop("compat.player_anim_lib")}") {
+	// This API publishes loader-specific Gradle variants that currently advertise MC 26.1
+	// even for the 26.x artifact. We only need its classes at compile time, so use the Maven JAR
+	// directly and avoid Loom rejecting its mismatched variant attributes on Fabric 26.4.
+	compileOnly("com.zigythebird.playeranim:PlayerAnimationLib:${prop("compat.player_anim_lib")}@jar") {
 		exclude group: "io.netty"
 		exclude group: "org.slf4j"
 		exclude group: "it.unimi.dsi"

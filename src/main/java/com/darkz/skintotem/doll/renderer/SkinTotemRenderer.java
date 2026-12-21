@@ -10,6 +10,7 @@ import com.darkz.skintotem.compat.EmoteSupport;
 import com.darkz.skintotem.config.SkinTotemConfig;
 import com.darkz.skintotem.config.rendering.*;
 import com.darkz.skintotem.config.totem.SkinTotemSkinType;
+import com.darkz.skintotem.doll.animation.TotemDollAnimationTickManager;
 import com.darkz.skintotem.doll.data.*;
 import com.darkz.skintotem.doll.manager.StandardSkinTotemManager;
 import com.darkz.skintotem.doll.model.SkinTotemModel;
@@ -59,8 +60,12 @@ public class SkinTotemRenderer {
 		beforeDollRendered(renderContext, holdingPlayer, skinTotemData);
 		matrices.pushPose();
 
-		renderContext.apply(skinTotemData.getModelToRender().getMain(), matrices);
 		skinTotemData.getRenderProperties().setRenderContext(renderContext);
+		String animationSource = holdingPlayer == null
+				? "data:" + System.identityHashCode(skinTotemData)
+				: "entity:" + holdingPlayer.getUUID();
+		TotemDollAnimationTickManager.getInstance().prepare(skinTotemData, renderContext, animationSource);
+		renderContext.apply(skinTotemData.getModelToRender().getMain(), matrices);
 		matrices.translate(-0.5F, -1.0F, -0.5F);
 
 		switch (renderContext) {
@@ -113,6 +118,9 @@ public class SkinTotemRenderer {
 		matrices.scale(-i, -i, i);
 		matrices.rotate(Axis.YP.rotationDegrees(rotation));
 		matrices.translate(-0.5F, -1.0F, -0.5F);
+		DollRenderContext renderContext = data.getRenderProperties().getRenderContext();
+		if (renderContext == null) renderContext = DollRenderContext.D_PREVIEW;
+		TotemDollAnimationTickManager.getInstance().prepare(data, renderContext, "data:" + System.identityHashCode(data));
 		SkinTotemRenderer.render(matrices, consumers, 15728880, OverlayTexture.NO_OVERLAY, data);
 		matrices.popPose();
 		draw.run();
@@ -182,9 +190,16 @@ public class SkinTotemRenderer {
 			drawer.requestDrawingPartWithSprite("elytra", elytraSprite);
 		}
 
-		applyHeadLookAtCursor(skinTotemData, model);
-		drawer.draw(matrices, provider, skinSprite, light, overlay, -1, outlineColor);
-		restoreHeadRotation(skinTotemData, model);
+		com.darkz.skintotem.model.base.MAnimation animation = model.getMain().applyAnimation(skinTotemData.getRenderProperties().getAnimation());
+		try {
+			applyHeadLookAtCursor(skinTotemData, model);
+			drawer.draw(matrices, provider, skinSprite, light, overlay, -1, outlineColor);
+		} finally {
+			restoreHeadRotation(skinTotemData, model);
+			if (animation != null) {
+				animation.reset();
+			}
+		}
 
 		matrices.popPose();
 	}
