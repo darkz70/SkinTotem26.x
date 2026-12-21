@@ -7,7 +7,7 @@
 - Set Fabric and NeoForge build targets to Minecraft **26.4** only.
 - Ported client command arguments to Minecraft's serializable 26.4 string argument types and updated GUI extraction callbacks and GUI pipeline names for 26.4.
 - Adapted Blockbench model loading for 26.4: embedded PNG textures that are not resources are decoded from retained CPU data through reload-safe image suppliers, avoiding removed texture-manager pixel access. Updated atlas construction and registration to match the new `TextureAtlas` and `TextureManager` ownership APIs.
-- Updated the 26.4 build toolchain and libraries: Fabric Loader 0.20.1, Fabric API 0.169.4, NeoForge 26.4.0.16-beta, YACL 3.9.12, Mod Menu 22.0.0-rc.1, Sodium 0.9.4, and the 26.4-compatible Emotecraft/Player Animation Library APIs.
+- Updated the 26.4 build toolchain and libraries: Fabric Loader 0.20.1, Fabric API 0.169.4, NeoForge 26.4.0.16-beta, YACL 3.9.12, Mod Menu 22.0.0-rc.1, Sodium 0.9.4, and the 26.4-compatible Emotecraft/Player Animation Library 1.3.1 APIs.
 - Updated the active development target and documentation for Java 25 / Minecraft 26.4.
 
 ### Русский
