@@ -124,8 +124,8 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 		//
 
 		this.addRenderableWidget(this.tagMenuWidget);
-		this.addRenderableOnly(this.infoWidget);
-		this.addRenderableOnly(this.tipsWidget);
+		this.addRenderableWidget(this.infoWidget);
+		this.addRenderableWidget(this.tipsWidget);
 		this.addRenderableWidget(this.tagButtonWidget);
 
 		//

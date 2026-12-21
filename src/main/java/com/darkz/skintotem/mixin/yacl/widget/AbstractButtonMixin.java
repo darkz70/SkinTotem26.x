@@ -24,6 +24,6 @@ public abstract class AbstractButtonMixin extends AbstractWidget implements Rend
 			original.call(instance, pipeline, sprite, x, y, width, height, color);
 			return;
 		}
-		BackgroundRenderer.drawTransparencyWidgetBackground(instance, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.active, this.isHoveredOrFocused());
+		BackgroundRenderer.drawTransparencyWidgetBackground(instance, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.active, this.isHovered() || this.isFocused());
 	}
 }
