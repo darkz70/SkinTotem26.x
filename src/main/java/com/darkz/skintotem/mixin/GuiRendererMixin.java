@@ -45,7 +45,8 @@ public class GuiRendererMixin {
 		SkinTotemGuiElementRenderer guiRenderer = data.getGuiRenderer();
 		guiRenderer.setActive(true);
 		guiRenderer.prepare(skinTotemRenderState, this.renderState, this.featureRenderDispatcher, windowScaleFactor);
-		cir.setReturnValue(false);
+		// The custom renderer has handled this state; report it as prepared to the caller.
+		cir.setReturnValue(true);
 	}
 
 	@Inject(at = @At(value = "TAIL"), method = "preparePictureInPicture")
