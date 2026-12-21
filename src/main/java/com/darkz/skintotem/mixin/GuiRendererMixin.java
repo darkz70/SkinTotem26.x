@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @ExtensionMethod(ItemStackExtension.class)
 @Mixin(GuiRenderer.class)
@@ -24,7 +25,7 @@ public class GuiRendererMixin {
 	@Shadow @Final private GuiRenderState renderState;
 
 	@Inject(at = @At("HEAD"), method = "preparePictureInPictureState", cancellable = true)
-	private void renderDoll(PictureInPictureRenderState elementState, int windowScaleFactor, CallbackInfo ci) {
+	private void renderDoll(PictureInPictureRenderState elementState, int windowScaleFactor, boolean bl, CallbackInfoReturnable<Boolean> cir) {
 		if (!(elementState instanceof SkinTotemRenderState skinTotemRenderState)) {
 			return;
 		}
@@ -44,7 +45,7 @@ public class GuiRendererMixin {
 		SkinTotemGuiElementRenderer guiRenderer = data.getGuiRenderer();
 		guiRenderer.setActive(true);
 		guiRenderer.prepare(skinTotemRenderState, this.renderState, this.featureRenderDispatcher, windowScaleFactor);
-		ci.cancel();
+		cir.setReturnValue(false);
 	}
 
 	@Inject(at = @At(value = "TAIL"), method = "preparePictureInPicture")
