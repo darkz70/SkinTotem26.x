@@ -18,7 +18,9 @@ import com.darkz.skintotem.client.command.builder.CommandTextBuilder;
 import com.darkz.skintotem.doll.manager.SkinTotemManager;
 import com.darkz.skintotem.sound.SkinTotemSounds;
 import net.minecraft.client.Minecraft;
+//? if <26.4 {
 import net.minecraft.commands.SharedSuggestionProvider;
+//?}
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 

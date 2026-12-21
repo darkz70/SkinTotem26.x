@@ -45,7 +45,7 @@ jobs:
       - name: Build ${{ matrix.platform }}
         run: |
           set -o pipefail
-          GRADLE_ARGS="--stacktrace -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000"
+          GRADLE_ARGS="--stacktrace --info -Dorg.gradle.internal.http.connectionTimeout=180000 -Dorg.gradle.internal.http.socketTimeout=180000"
           for attempt in 1 2 3; do
             echo "::group::Build attempt $attempt"
             # Loom иногда не может пересоздать свой кэш ("Incompatible Gradle cache") и роняет
