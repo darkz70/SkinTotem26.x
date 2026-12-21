@@ -26,6 +26,7 @@ public class SkinTotemAtlasSpriteManager {
 	private static final Map<Long, AtlasSprite> CONTENT_CACHED_SPECIAL_SKIN_SPRITES = new ConcurrentHashMap<>();
 	private static final Map<Long, AtlasSprite> CONTENT_CACHED_SPECIAL_REMAPPED_SPRITES = new ConcurrentHashMap<>();
 	private static final Map<Identifier, AtlasSprite> DYNAMIC_SPRITES = new ConcurrentHashMap<>();
+	private static final Map<Identifier, DynamicTextureSource> DYNAMIC_TEXTURE_SOURCES = new ConcurrentHashMap<>();
 
 	private static final AtomicReference<Set<AtlasSprite>> ATLAS_SPRITES = new AtomicReference<>(Set.of());
 
@@ -45,7 +46,29 @@ public class SkinTotemAtlasSpriteManager {
 		loadFromResource(id, (image) -> registerDynamicSprite(id, image, stitchAndUpdate, onSpriteUploaded));
 	}
 
+	/**
+	 * Registers a non-resource texture from its CPU image source. The supplier must return a fresh
+	 * NativeImage on each call; ownership transfers to the atlas and it may be closed after upload.
+	 * Keep this source registered so the atlas can be rebuilt after resource reloads.
+	 */
+	public static void registerDynamicSprite(Identifier id, Supplier<NativeImage> imageSource, boolean stitchAndUpdate, @Nullable OnSpriteUploaded onSpriteUploaded) {
+		DynamicTextureSource source = new DynamicTextureSource(imageSource, onSpriteUploaded);
+		DYNAMIC_TEXTURE_SOURCES.put(id, source);
+		loadFromDynamicSource(id, source, (image) -> registerDynamicSprite(id, image, stitchAndUpdate, onSpriteUploaded));
+	}
+
 	public static void registerDynamicSprite(Identifier id, NativeImage image, boolean stitchAndUpdate, @Nullable OnSpriteUploaded onSpriteUploaded) {
+		AtlasSprite existingSprite = DYNAMIC_SPRITES.get(id);
+		if (existingSprite != null) {
+			SpriteContents oldContents = existingSprite.getContents();
+			if (oldContents != null && existingSprite.isClosable()) {
+				oldContents.close();
+			}
+			AtlasSprite.updateContents(existingSprite, image);
+			uploadSprite(stitchAndUpdate, onSpriteUploaded, existingSprite);
+			return;
+		}
+
 		SpriteFactory factory = () -> {
 			AtlasSprite sprite = AtlasSprite.of(id, image);
 			sprite.setUnregisterAction(() -> handleSprite(sprite, false));
@@ -54,6 +77,7 @@ public class SkinTotemAtlasSpriteManager {
 
 		AtlasSprite createdSprite = createAndRegisterSprite(id, factory, DYNAMIC_SPRITES, onSpriteUploaded);
 		if (createdSprite == null) {
+			image.close();
 			return;
 		}
 
@@ -135,6 +159,19 @@ public class SkinTotemAtlasSpriteManager {
 		return sprite;
 	}
 
+	private static void loadFromDynamicSource(Identifier id, DynamicTextureSource source, Consumer<NativeImage> consumer) {
+		try {
+			NativeImage image = source.imageSource().get();
+			if (image == null) {
+				SkinTotemClient.LOGGER.warn("Dynamic texture source returned no image for {}", id);
+				return;
+			}
+			consumer.accept(image);
+		} catch (RuntimeException e) {
+			SkinTotemClient.LOGGER.error("Failed to obtain image for dynamic texture {}", id, e);
+		}
+	}
+
 	private static void loadFromResource(Identifier id, Consumer<NativeImage> consumer) {
 		Resource resource = Minecraft.getInstance().getResourceManager().getResource(id).orElse(null);
 		if (resource == null) {
@@ -142,11 +179,21 @@ public class SkinTotemAtlasSpriteManager {
 			// DynamicTexture pixels were available directly through TextureManager before 26.4.
 			AbstractTexture texture = Minecraft.getInstance().getTextureManager().byPath.get(id);
 			if (!(texture instanceof DynamicTexture backedTexture)) {
+				DynamicTextureSource source = DYNAMIC_TEXTURE_SOURCES.get(id);
+				if (source != null) {
+					loadFromDynamicSource(id, source, consumer);
+					return;
+				}
 				SkinTotemClient.LOGGER.error("Failed to register mod's texture as a sprite in atlas! Failed to find texture even from TextureManager! Id: \"{}\", Texture Class: \"{}\"", id, texture == null ? "null" : texture.getClass().getSimpleName());
 				return;
 			}
 			NativeImage image = backedTexture.getPixels();
 			if (image == null) {
+				DynamicTextureSource source = DYNAMIC_TEXTURE_SOURCES.get(id);
+				if (source != null) {
+					loadFromDynamicSource(id, source, consumer);
+					return;
+				}
 				SkinTotemClient.LOGGER.error("Failed to register mod's texture as a sprite in atlas! Found image in TextureManager, but it's null somehow!? Id: \"{}\"", id);
 				return;
 			}
@@ -157,7 +204,10 @@ public class SkinTotemAtlasSpriteManager {
 			// Minecraft 26.4 no longer exposes CPU pixels from TextureManager handles.
 			// SkinManager texture identifiers contain the original textures.minecraft.net hash,
 			// so fetch the source image instead of trying to read it back from the GPU.
-			if ("minecraft".equals(id.getNamespace()) && id.getPath().startsWith("skins/")) {
+			DynamicTextureSource source = DYNAMIC_TEXTURE_SOURCES.get(id);
+			if (source != null) {
+				loadFromDynamicSource(id, source, consumer);
+			} else if ("minecraft".equals(id.getNamespace()) && id.getPath().startsWith("skins/")) {
 				String hash = id.getPath().substring("skins/".length());
 				CompletableFuture.runAsync(() -> {
 					try {
@@ -209,12 +259,18 @@ public class SkinTotemAtlasSpriteManager {
 		});
 
 		createAndRegisterSprite(MISSING_SPRITE.getSpriteId(), () -> MISSING_SPRITE, DYNAMIC_SPRITES, null);
+		DYNAMIC_TEXTURE_SOURCES.forEach((id, source) ->
+				registerDynamicSprite(id, source.imageSource(), false, source.onSpriteUploaded())
+		);
 		loadFromResource(STEVE_SKIN_SPRITE.getSpriteId(), (image) -> {
 			AtlasSprite.updateContents(STEVE_SKIN_SPRITE, image);
 			handleSprite(STEVE_SKIN_SPRITE, true);
 		});
 
 		registerSpecialRemappedSprite(ELYTRA_SPRITE, false);
+	}
+
+	private record DynamicTextureSource(Supplier<NativeImage> imageSource, @Nullable OnSpriteUploaded onSpriteUploaded) {
 	}
 
 	private interface SpriteFactory {

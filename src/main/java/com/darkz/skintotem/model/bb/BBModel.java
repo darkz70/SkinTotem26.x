@@ -27,6 +27,7 @@ public class BBModel {
 	private List<BBGroup> groups;
 	private boolean frontGuiLight;
 	private ItemTransforms transformation;
+	private Map<String, String> embeddedTextureSources;
 
 	@Nullable
 	public BBCube getCube(UUID uuid) {

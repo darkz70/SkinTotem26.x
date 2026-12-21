@@ -4,6 +4,7 @@ import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.*;
 import java.nio.file.NoSuchFileException;
 import java.util.*;
@@ -270,6 +271,70 @@ public class BlockBenchModelManager {
 		return new BBModelGroupsAndRootCubes(rootCubes, groups);
 	}
 
+	@Nullable
+	private static String getEmbeddedTextureSource(Map<String, String> embeddedSources, Identifier textureId) {
+		String source = embeddedSources.get(textureId.getPath());
+		if (source == null) {
+			String path = textureId.getPath();
+			int slash = path.lastIndexOf('/');
+			String fileName = slash < 0 ? path : path.substring(slash + 1);
+			source = embeddedSources.get(fileName);
+		}
+		return source;
+	}
+
+	@Nullable
+	private static NativeImage decodeEmbeddedTexture(@Nullable String source, Identifier textureId) {
+		if (source == null) {
+			return null;
+		}
+
+		int comma = source.indexOf(',');
+		if (comma < 0) {
+			LOGGER.warn("Ignoring malformed embedded texture data for {}", textureId);
+			return null;
+		}
+		try {
+			byte[] encoded = Base64.getDecoder().decode(source.substring(comma + 1));
+			return NativeImage.read(encoded);
+		} catch (IllegalArgumentException | IOException e) {
+			LOGGER.warn("Failed to decode embedded Blockbench texture {}", textureId, e);
+			return null;
+		}
+	}
+
+	private static Map<String, String> parseEmbeddedTextureSources(JsonObject jsonObject) {
+		Map<String, String> sources = new HashMap<>();
+		JsonElement texturesElement = jsonObject.get("textures");
+		if (texturesElement == null || !texturesElement.isJsonArray()) {
+			return sources;
+		}
+
+		for (JsonElement element : texturesElement.getAsJsonArray()) {
+			if (!element.isJsonObject()) {
+				continue;
+			}
+			JsonObject texture = element.getAsJsonObject();
+			String source = CodecUtils.decode("source", Codec.STRING, texture);
+			if (source == null || !source.startsWith("data:image/")) {
+				continue;
+			}
+			String name = CodecUtils.decode("name", Codec.STRING, texture);
+			String path = CodecUtils.decode("path", Codec.STRING, texture);
+			if (name != null && !name.isBlank()) {
+				sources.putIfAbsent(name, source);
+				String fileName = name.substring(name.lastIndexOf('/') + 1);
+				sources.putIfAbsent(fileName, source);
+			}
+			if (path != null && !path.isBlank()) {
+				sources.putIfAbsent(path, source);
+				String fileName = path.substring(path.lastIndexOf('/') + 1);
+				sources.putIfAbsent(fileName, source);
+			}
+		}
+		return sources;
+	}
+
 	private static @NotNull BBModel createFinalBBModel(Identifier id, JsonObject jsonObject, String name, BBModelMeta meta, List<UUID> rootCubes, List<BBGroup> groups, BBModelResolution resolution, List<BBCube> cubes) {
 		BBGroup rootGroup = new BBGroup(
 				"root",
@@ -286,7 +351,7 @@ public class BlockBenchModelManager {
 
 		ItemTransforms display = CodecUtils.decode("display", ItemTransforms.NO_TRANSFORMS, Transformations.MODEL_TRANSFORMATION_CODEC, jsonObject);
 		Boolean frontGuiLight = CodecUtils.decode("front_gui_light", false, Codec.BOOL, jsonObject);
-		return new BBModel(id, name, meta, resolution, cubes, groups, frontGuiLight, display);
+		return new BBModel(id, name, meta, resolution, cubes, groups, frontGuiLight, display, parseEmbeddedTextureSources(jsonObject));
 	}
 
 	private static JsonObject readAsJsonObject(Identifier id) throws IOException {
@@ -305,8 +370,25 @@ public class BlockBenchModelManager {
 		BBModelResolution resolution = model.getResolution();
 
 		builder.collectAllBuiltinTextures().forEach((id, updateConsumer) -> {
+//? if >=26.4 {
+			if (Minecraft.getInstance().getResourceManager().getResource(id).isEmpty()) {
+				String embeddedSource = getEmbeddedTextureSource(model.getEmbeddedTextureSources(), id);
+				if (embeddedSource != null) {
+					// Keep the encoded bytes, not a closed NativeImage: reloads call this supplier again.
+					SkinTotemAtlasSpriteManager.registerDynamicSprite(
+							id,
+							() -> decodeEmbeddedTexture(embeddedSource, id),
+							false,
+							updateConsumer::accept
+					);
+					return;
+				}
+			}
+//?}
 			SkinTotemAtlasSpriteManager.registerDynamicSprite(id, false, updateConsumer::accept);
 		});
+		// The factory only needs the model structure from here on; don't retain embedded PNG data.
+		model.setEmbeddedTextureSources(Map.of());
 
 		SkinTotemAtlasManager.stitchAndUpdate(SkinTotemAtlasSpriteManager.getSprites(), null);
 

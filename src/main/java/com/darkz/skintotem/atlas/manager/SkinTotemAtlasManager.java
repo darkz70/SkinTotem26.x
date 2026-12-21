@@ -29,7 +29,11 @@ public class SkinTotemAtlasManager {
 
 	@NotNull
 	public static TextureAtlas createNotRegisteredInstance() {
+//? if <26.4 {
 		return new TextureAtlas(ATLAS_ID);
+//?} else {
+		return new TextureAtlas(Minecraft.getInstance().getTextureManager(), ATLAS_ID);
+//?}
 	}
 
 	public static RenderType getRenderLayer() {
@@ -62,8 +66,7 @@ public class SkinTotemAtlasManager {
 //? if <26.4 {
 		Minecraft.getInstance().getTextureManager().register(atlas.location(), atlas);
 //?} else {
-		Minecraft.getInstance().getTextureManager().release(atlas.location());
-		Minecraft.getInstance().getTextureManager().registerProvider(atlas.location(), atlas);
+		// TextureAtlas.upload registers its GPU resources through TextureManager itself in 26.4.
 //?}
 		return ATLAS_TEXTURE;
 	}
