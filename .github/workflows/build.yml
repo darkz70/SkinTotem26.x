@@ -89,7 +89,7 @@ jobs:
         shell: bash
         run: |
           if [ -f /tmp/build.log ]; then
-            details=$(grep -E -A 4 -B 2 'What went wrong:|Could not (find|resolve)|No matching variant|NumberFormatException|error:|BUILD FAILED|Execution failed' /tmp/build.log | tail -n 100 || true)
+            details=$(grep -E -A 25 -B 2 'What went wrong:|Could not (find|resolve)|No matching variant|NumberFormatException|error:|BUILD FAILED|Execution failed' /tmp/build.log | tail -n 140 || true)
             if [ -z "$details" ]; then
               details=$(tail -n 60 /tmp/build.log)
             fi

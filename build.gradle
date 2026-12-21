@@ -69,7 +69,12 @@ dependencies {
 		compileOnly("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinSquaredVersion}")
 
 		// MP3 без внешних программ: JLayer встраивается в jar через Jar-in-Jar NeoForge.
-		jarJar(implementation("javazoom:jlayer:${jlayerVersion}"))
+		jarJar(implementation("javazoom:jlayer")) {
+			version {
+				strictly jlayerVersion
+				prefer jlayerVersion
+			}
+		}
 	}
 
 	// Lombok (explicit fallback in case mossyDependencies' automatic wiring doesn't apply)
