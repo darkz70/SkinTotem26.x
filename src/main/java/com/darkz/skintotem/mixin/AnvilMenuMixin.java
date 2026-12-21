@@ -14,9 +14,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @ExtensionMethod(ItemStackExtension.class)
 public class AnvilMenuMixin {
 
+	// The 26.4 anvil result path may no longer call getHoverName directly.
 	@WrapOperation(
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getHoverName()Lnet/minecraft/network/chat/Component;"),
-			method = "createResult"
+			method = "createResult",
+			require = 0
 	)
 	private Component swapItemName(ItemStack stack, Operation<Component> original) {
 		if (!SkinTotemClient.canProcess(stack)) {
